@@ -3,7 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mer So Studio — Mock P (names stay at the foot)</title>
+  <title>Mer So Studio</title>
+  <!-- Ready for launch: the share image is OG_image_mer-so-2026.png at the site root -->
+  <meta name="description" content="The independent design studio of Jen Murse, creating thoughtful products for everyday life.">
+  <meta property="og:title" content="Mer So Studio">
+  <meta property="og:description" content="The independent design studio of Jen Murse, creating thoughtful products for everyday life.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://mersostudio.com">
+  <meta property="og:image" content="https://mersostudio.com/OG_image_mer-so-2026.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mer So, set large on stone, with Mer So Studio and San Francisco in small type above.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mersostudio.com/OG_image_mer-so-2026.png">
   <link rel="icon" type="image/svg+xml" href="assets/favicon-dot.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -106,20 +118,39 @@
     .track.studiolo .clip { position: absolute; inset: 0; opacity: 0; transition: opacity 0.7s var(--ease); pointer-events: none; }
     .track.studiolo .clip.on { opacity: 1; pointer-events: auto; }
     .track.studiolo video { width: 100%; height: 100%; object-fit: contain; }
-    .clip { all: unset; display: block; cursor: zoom-in; transition: opacity 0.3s; }
+    .clip { all: unset; display: block; cursor: pointer; transition: opacity 0.3s; }
     .clip:focus-visible { outline: 2px solid var(--stone); outline-offset: 4px; }
     .clip video { display: block; width: auto; }
-    .track.qs video { height: 52svh; }
+    /* as tall as the screen allows, but four always fit across */
+    .track.qs video { height: min(64svh, calc((100vw - 2 * var(--gutter) - 3 * clamp(14px, 2vw, 32px)) / 4 / 0.494)); }
 
     /* A clip, larger: grows out of where it sits, and goes back */
     .lightbox { position: fixed; inset: 0; z-index: 50; }
     .lightbox[hidden] { display: none; }
     .lb-backdrop { position: absolute; inset: 0; background: var(--hole); opacity: 0; transition: opacity 0.5s var(--ease); }
     .lightbox.open .lb-backdrop { opacity: 1; }
-    .lb-video { position: absolute; transform-origin: 0 0; transition: transform 0.6s var(--ease); cursor: zoom-out; }
+    .lb-video { position: absolute; transform-origin: 0 0; transition: transform 0.6s var(--ease); cursor: pointer; }
     .lb-close { position: absolute; top: var(--gutter); right: var(--gutter); background: none; border: 0; color: var(--stone); cursor: pointer; opacity: 0; transition: opacity 0.3s; }
     .lightbox.open .lb-close { opacity: 1; }
     .lb-close:focus-visible { outline: 2px solid var(--stone); outline-offset: 4px; }
+
+    /* The cursor is the studio's circle: a small dot that opens up over things you can open */
+    .cursor { display: none; }
+    @media (hover: hover) and (pointer: fine) {
+      html, a, button, .clip, .lb-video { cursor: none; }
+      .cursor {
+        display: flex; align-items: center; justify-content: center;
+        position: fixed; left: var(--cx, -100px); top: var(--cy, -100px); z-index: 60; pointer-events: none;
+        width: 88px; height: 88px; margin: -44px 0 0 -44px; border-radius: 50%;
+        background: #fff; mix-blend-mode: difference; color: #000;
+        transform: scale(0.12);
+        transition: transform 0.45s var(--ease), opacity 0.3s;
+      }
+      .cursor span { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0; transition: opacity 0.2s; }
+      .cursor.link { transform: scale(0.42); }
+      .cursor.open { transform: scale(1); }
+      .cursor.open span { opacity: 1; transition-delay: 0.12s; }
+    }
     .veil { position: absolute; inset: 0; background: var(--hole); pointer-events: none; }
 
     .app-title {
@@ -127,7 +158,8 @@
       display: flex; justify-content: space-between; align-items: flex-end; gap: 24px;
       color: var(--title, currentColor); transition: color 0.5s; pointer-events: none;
     }
-    .app-title h2 { margin-left: var(--optical); font-size: clamp(2.4rem, 6.4vw, 7.4rem); font-weight: 500; letter-spacing: -0.05em; line-height: 0.82; }
+    /* weight and looseness shared with jenmurse.com's Playground names; the size stays Mer So's */
+    .app-title h2 { margin-left: var(--optical); font-size: clamp(2.4rem, 6.4vw, 7.4rem); font-weight: 450; letter-spacing: -0.045em; line-height: 0.95; }
     .side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; text-align: right; line-height: 1.5; }
     .side a { pointer-events: auto; border-bottom: 1px solid currentColor; }
     .side a:hover { opacity: 0.6; }
@@ -182,6 +214,7 @@
   </header>
 
   <div class="hole" aria-hidden="true"></div>
+  <div class="cursor" aria-hidden="true"><span>View</span></div>
 
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Clip, larger" hidden>
     <div class="lb-backdrop"></div>
@@ -199,16 +232,13 @@
     <section class="app" id="studiolo" data-bg="stone" data-fg="ink" data-open-fg="stone" aria-labelledby="st-h">
       <div class="stage">
         <div class="window">
-          <div class="track studiolo" role="group" data-sequence aria-label="Studiolo: saved images sorted out of the inbox, a page saved from the browser, searching by colour, and notes on a canvas.">
-            <button class="clip" type="button" aria-label="View larger: Saved images sorted out of the inbox"><video src="assets/inbox-sort.mp4" poster="assets/inbox-sort-poster.jpg" muted playsinline preload="auto"></video></button>
-            <button class="clip" type="button" aria-label="View larger: Saving a page from the browser"><video src="assets/clip-from-browser.mp4" poster="assets/clip-from-browser-poster.jpg" muted playsinline preload="auto"></video></button>
-            <button class="clip" type="button" aria-label="View larger: Searching by colour"><video src="assets/colour-search.mp4" poster="assets/colour-search-poster.jpg" muted playsinline preload="auto"></video></button>
-            <button class="clip" type="button" aria-label="View larger: Notes on a canvas"><video src="assets/canvas-notes.mp4" poster="assets/canvas-notes-poster.jpg" muted playsinline preload="auto"></video></button>
+          <div class="track studiolo" role="group" data-sequence aria-label="Studiolo: the library of saved images fills, one is picked out, and it lands on a canvas.">
+            <button class="clip" type="button" aria-label="View larger: Studiolo, from the library to a canvas"><video src="assets/library-fill.mp4" poster="assets/library-fill-poster.jpg" muted loop playsinline preload="auto"></video></button>
           </div>
           <div class="veil"></div>
         </div>
         <div class="app-title"><h2 id="st-h">Studiolo</h2>
-          <div class="side mono"><span>01</span><span>A visual reference app</span><a href="https://www.withstudiolo.com" target="_blank" rel="noopener">Join the waitlist →</a></div>
+          <div class="side mono"><span>01</span><span>A visual reference app</span><a href="https://www.withstudiolo.com" target="_blank" rel="noopener">withstudiolo.com →</a></div>
         </div>
       </div>
     </section>
@@ -380,6 +410,20 @@
       }, { threshold: 0.05 });
       apps.forEach((a) => io.observe(a));
     }
+
+    // The dot cursor: follows the pointer, opens up with a word over clips, a little over links
+    const cursor = document.querySelector('.cursor');
+    const cursorWord = cursor.querySelector('span');
+    addEventListener('pointermove', (e) => {
+      cursor.style.setProperty('--cx', e.clientX + 'px');
+      cursor.style.setProperty('--cy', e.clientY + 'px');
+      const over = e.target.closest('.clip, .lb-video, .lb-backdrop, a, button');
+      const opens = over && over.matches('.clip, .lb-video, .lb-backdrop');
+      cursor.classList.toggle('open', !!opens);
+      cursor.classList.toggle('link', !!over && !opens);
+      if (opens) cursorWord.textContent = over.matches('.clip') ? 'View' : 'Close';
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => cursor.style.setProperty('--cx', '-100px'));
 
     // Studiolo's clips, in turn: only the one showing plays, and when it ends the next fades up
     const sequence = (() => {

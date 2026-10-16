@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Mer So Studio — share image source</title>
+  <!-- Rendered at 1200 by 630. ?v=circle | name | dark -->
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400&display=block" rel="stylesheet">
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@500&display=block" rel="stylesheet">
+  <style>
+    :root { --stone: #f4f4f2; --ink: #121211; --hole: #0d0d0d; --pad: 44px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 1200px; height: 630px; overflow: hidden; }
+    body { position: relative; background: var(--stone); color: var(--ink); -webkit-font-smoothing: antialiased; }
+    .mono { position: absolute; font-family: 'DM Mono', monospace; font-size: 17px; letter-spacing: 0.1em; text-transform: uppercase; }
+    .tl { top: var(--pad); left: var(--pad); }
+    .tr { top: var(--pad); right: var(--pad); }
+    .bl { bottom: var(--pad); left: var(--pad); }
+    .br { bottom: var(--pad); right: var(--pad); }
+    .v { display: none; }
+    body.circle .v.circle, body.name .v.name, body.dark .v.dark { display: block; }
+
+    /* The circle: the held moment from the site */
+    .dot { position: absolute; left: 50%; top: 50%; width: 290px; height: 290px; margin: -145px 0 0 -145px; border-radius: 50%; background: var(--hole); }
+
+    /* The name: edge to edge at the foot */
+    .big { position: absolute; left: calc(var(--pad) - 0.06em); bottom: 28px; font-family: 'Satoshi', sans-serif; font-weight: 500; letter-spacing: -0.05em; line-height: 0.8; white-space: nowrap; }
+
+    body.dark { background: var(--hole); color: var(--stone); }
+  </style>
+</head>
+<body>
+  <div class="v circle">
+    <p class="mono tl">Mer So Studio</p>
+    <p class="mono tr">San Francisco</p>
+    <div class="dot"></div>
+  </div>
+
+  <div class="v name">
+    <p class="mono tl">Mer So Studio</p>
+    <p class="mono tr">San Francisco</p>
+    <p class="big" id="big-name">Mer So</p>
+  </div>
+
+  <div class="v dark">
+    <p class="mono tl">Mer So Studio</p>
+    <p class="mono tr">San Francisco</p>
+    <p class="big" id="big-name-dark">Mer So</p>
+  </div>
+
+  <script>
+    const v = new URLSearchParams(location.search).get('v') || 'circle';
+    document.body.className = v;
+    // size the name to the width
+    document.fonts.ready.then(() => {
+      document.querySelectorAll('.big').forEach((el) => {
+        if (getComputedStyle(el.parentElement).display === 'none') return;
+        el.style.fontSize = '100px';
+        const size = Math.floor(100 * (1200 - 2 * 44) / el.getBoundingClientRect().width * 1.02);
+        el.style.fontSize = size + 'px';
+      });
+      document.body.dataset.ready = '1';
+    });
+  </script>
+</body>
+</html>
