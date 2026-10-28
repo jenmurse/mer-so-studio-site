@@ -40,6 +40,8 @@
     /* the page colour lives on the root, so Safari's toolbar area and the end of the page match it */
     html { background: var(--bg); transition: background-color 0.9s var(--ease); scroll-snap-type: y proximity; }
     .app { scroll-snap-align: start; }
+    /* on touch, snapping fights the pinned sections, so scrolling stays free */
+    @media (hover: none) { html { scroll-snap-type: none; } }
     body {
       background: var(--bg);
       color: var(--fg);
@@ -194,8 +196,10 @@
       .side { align-items: flex-start; text-align: left; }
       /* Quiet Surface: one screen in the middle, the others waiting to the right; swipe across */
       .track.qs {
-        --qs-h: min(60svh, calc(100svh - var(--top) - 290px));
-        top: calc(var(--top) + 16px); left: 0; right: 0; transform: none;
+        /* centred in the space between the header and the title */
+        --title-h: 170px;
+        --qs-h: min(62svh, calc(100lvh - var(--top) - var(--title-h) - 64px));
+        top: calc((var(--top) + 100lvh - var(--title-h)) / 2); left: 0; right: 0; transform: translateY(-50%);
         overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
         padding: 0 calc(50vw - var(--qs-h) * 0.247);
       }
@@ -323,6 +327,7 @@
 
     // Colour blocks: the page takes the colour of whatever is in the middle of the screen
     const blocks = [...document.querySelectorAll('[data-bg]')];
+    let lastBlock = null;
     const setColours = () => {
       const mid = innerHeight * 0.5;
       const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
@@ -330,6 +335,8 @@
         const r = b.getBoundingClientRect();
         return r.top <= mid && r.bottom > mid;
       }) || blocks[0]);
+      if (cur === lastBlock) return;
+      lastBlock = cur;
       document.documentElement.style.setProperty('--bg', C[cur.dataset.bg]);
       document.documentElement.style.setProperty('--fg', C[cur.dataset.fg]);
     };
@@ -367,7 +374,8 @@
         const lift = easeIO(clamp((t - HOLD - 0.3) / 0.1)) * (1 - easeIO(clamp((t - 0.82) / 0.06)));
         const titleEl = a.querySelector('.app-title');
         const sink = easeIO(clamp((t - 0.88) / 0.12));
-        titleEl.style.transform = `translate3d(0, ${sink * (titleEl.offsetHeight + parseFloat(getComputedStyle(titleEl).bottom) + 8)}px, 0)`;
+        if (titleEl._drop == null) titleEl._drop = titleEl.offsetHeight + parseFloat(getComputedStyle(titleEl).bottom) + 8;
+        titleEl.style.transform = `translate3d(0, ${sink * titleEl._drop}px, 0)`;
         const win = a.querySelector('.window');
         const radius = isPinned ? lerp(lerp(r0 * appear, r1, open), r0, close) : 0;
         win.style.clipPath = `circle(${radius}px at 50% 50%)`;
@@ -510,11 +518,21 @@
     lbClose.addEventListener('click', closeClip);
     addEventListener('keydown', (e) => { if (e.key === 'Escape') closeClip(); });
 
-    const onScroll = () => { setColours(); if (!reduced) run(); };
+    let queued = false;
+    const onScroll = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => { queued = false; setColours(); if (!reduced) run(); });
+    };
     addEventListener('scroll', onScroll, { passive: true });
     // re-place the disc once the name has finished rising in
     name.addEventListener('transitionend', onScroll);
-    addEventListener('resize', () => { fit(); onScroll(); });
+    let lastW = innerWidth;
+    addEventListener('resize', () => {
+      document.querySelectorAll('.app-title').forEach((t) => { t._drop = null; });
+      if (innerWidth !== lastW) { lastW = innerWidth; fit(); }
+      onScroll();
+    });
     document.fonts.ready.then(() => { fit(); onScroll(); requestAnimationFrame(() => body.classList.add('loaded')); });
     // measure the o again once Satoshi itself is ready to measure with
     document.fonts.load('500 100px Satoshi').then(() => { fit(); onScroll(); });
