@@ -41,10 +41,7 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     /* the page colour lives on the root, so Safari's toolbar area and the end of the page match it */
     /* no fade here: Safari tints its toolbar from this colour and can keep a value caught mid-fade. The body does the fading */
-    html { background: var(--bg); scroll-snap-type: y proximity; }
-    .app { scroll-snap-align: start; }
-    /* on touch, snapping fights the pinned sections, so scrolling stays free */
-    @media (hover: none) { html { scroll-snap-type: none; } }
+    html { background: var(--bg); }
     body {
       background: var(--bg);
       color: var(--fg);
@@ -55,6 +52,9 @@
     }
     a { color: inherit; text-decoration: none; }
     a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+    /* small mono links get an invisible tap area of at least 44px; nothing around them moves */
+    header a, .side a, footer a, .lb-close { position: relative; }
+    header a::after, .side a::after, footer a::after, .lb-close::after { content: ''; position: absolute; inset: -15px -8px; }
     img, video { display: block; }
     .mono { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; }
     .small { font-size: clamp(0.95rem, 1.15vw, 1.1rem); line-height: 1.4; font-weight: 400; letter-spacing: -0.005em; }
@@ -67,7 +67,6 @@
     }
     header nav { display: flex; gap: 24px; }
     header .contact { justify-self: end; }
-    header a:hover { opacity: 0.6; }
 
     /* The hole: one black disc. It fills the o, then becomes each app's circle */
     .hole {
@@ -123,10 +122,11 @@
     }
     /* Studiolo shows one clip at a time, large; each plays through, then hands over to the next */
     .track.studiolo { display: block; width: min(calc(64svh * 1.6), calc(100vw - 2 * var(--gutter))); aspect-ratio: 16 / 10; }
-    .track.studiolo .clip { position: absolute; inset: 0; opacity: 0; transition: opacity 0.7s var(--ease); pointer-events: none; }
+    .track.studiolo .clip { position: absolute; inset: 0; opacity: 0; transition: opacity 0.7s var(--ease), transform 150ms var(--ease); pointer-events: none; }
     .track.studiolo .clip.on { opacity: 1; pointer-events: auto; }
     .track.studiolo video { width: 100%; height: 100%; object-fit: contain; }
-    .clip { all: unset; display: block; cursor: pointer; transition: opacity 0.3s; }
+    .clip { all: unset; display: block; cursor: pointer; transition: opacity 0.3s, transform 150ms var(--ease); }
+    .clip:active { transform: scale(0.98); }
     .clip:focus-visible { outline: 2px solid var(--stone); outline-offset: 4px; }
     .clip video { display: block; width: auto; }
     /* as tall as the screen allows, but four always fit across */
@@ -140,6 +140,10 @@
     .lb-video { position: absolute; transform-origin: 0 0; transition: transform 0.6s var(--ease); cursor: pointer; }
     .lb-close { position: absolute; top: var(--gutter); right: var(--gutter); background: none; border: 0; color: var(--stone); cursor: pointer; opacity: 0; transition: opacity 0.3s; }
     .lightbox.open .lb-close { opacity: 1; }
+    /* closing is quicker than opening: you are done with it */
+    .lightbox.closing .lb-video { transition-duration: 0.35s; }
+    .lightbox.closing .lb-backdrop { transition-duration: 0.3s; }
+    .lightbox.closing .lb-close { transition-duration: 0.15s; }
     .lb-close:focus-visible { outline: 2px solid var(--stone); outline-offset: 4px; }
 
     /* The cursor is the studio's circle: a small dot that opens up over things you can open */
@@ -160,6 +164,10 @@
       .cursor.open span { opacity: 1; transition-delay: 0.12s; }
     }
     .veil { position: absolute; inset: 0; background: var(--hole-fill); pointer-events: none; }
+    /* Safari tints its bars from pinned elements at the screen edges, so these hairlines tell it the colour on screen */
+    .edge { position: fixed; left: 0; right: 0; height: 1px; z-index: 40; background-color: var(--edge, var(--stone)); }
+    .edge.top { top: 0; }
+    .edge.bottom { bottom: 0; }
 
     .app-title {
       /* measured from the visible screen, so a toolbar sliding back in never covers it */
@@ -171,7 +179,6 @@
     .app-title h2 { margin-left: var(--optical); font-size: clamp(2.4rem, 6.4vw, 7.4rem); font-weight: 450; letter-spacing: -0.045em; line-height: 0.95; }
     .side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; text-align: right; line-height: 1.5; }
     .side a { pointer-events: auto; border-bottom: 1px solid currentColor; }
-    .side a:hover { opacity: 0.6; }
 
     /* ── About, with the footer at its foot ── */
     .about {
@@ -188,13 +195,17 @@
       display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
       padding: var(--gutter);
     }
-    footer a:hover { opacity: 0.6; }
+    /* hover dims only where there is a real pointer; on a phone a tapped link would stay dimmed */
+    @media (hover: hover) { header a:hover, .side a:hover, footer a:hover { opacity: 0.6; } }
 
     @media (max-width: 760px) {
       header { grid-template-columns: 1fr auto; }
       header nav { display: none; }
       .intro-small { grid-template-columns: 1fr; row-gap: 14px; }
       .about { grid-template-columns: 1fr; row-gap: 20px; }
+      /* less thumb travel on a phone; the sequence keeps its proportions */
+      .intro { height: 200vh; }
+      .app { height: 250vh; }
       .about .label, .about .body { grid-column: 1; }
       .app-title { flex-direction: column; align-items: flex-start; }
       .side { align-items: flex-start; text-align: left; }
@@ -226,6 +237,8 @@
 </head>
 <body>
 
+  <div class="edge top" aria-hidden="true"></div>
+  <div class="edge bottom" aria-hidden="true"></div>
   <header class="mono">
     <a href="#top" aria-label="Mer So Studio, top of page">Mer So Studio</a>
     <nav aria-label="Sections"><a href="#studiolo">Work</a><a href="#about">About</a></nav>
@@ -252,7 +265,7 @@
       <div class="stage">
         <div class="window">
           <div class="track studiolo" role="group" data-sequence aria-label="Studiolo: the library of saved images fills, one is picked out, and it lands on a canvas.">
-            <button class="clip" type="button" aria-label="View larger: Studiolo, from the library to a canvas"><video src="media/library-fill.mp4" poster="media/library-fill-poster.jpg" muted loop playsinline preload="auto"></video></button>
+            <button class="clip" type="button" aria-label="View larger: Studiolo, from the library to a canvas"><video src="media/library-fill.mp4" poster="media/library-fill-poster.jpg" muted loop playsinline preload="metadata"></video></button>
           </div>
           <div class="veil"></div>
         </div>
@@ -331,6 +344,13 @@
 
     // Colour blocks: the page takes the colour of whatever is in the middle of the screen
     const blocks = [...document.querySelectorAll('[data-bg]')];
+    // the colour Safari's bars should take: black while a circle fills the screen, otherwise the page's colour
+    let edgeOverride = null, edgeNow = null;
+    const setEdge = (override) => {
+      edgeOverride = override;
+      const c = override || (lastBlock ? C[lastBlock.dataset.bg] : C.stone);
+      if (c !== edgeNow) { edgeNow = c; document.documentElement.style.setProperty('--edge', c); }
+    };
     let lastBlock = null;
     const setColours = () => {
       const mid = innerHeight * 0.5;
@@ -343,6 +363,7 @@
       lastBlock = cur;
       document.documentElement.style.setProperty('--bg', C[cur.dataset.bg]);
       document.documentElement.style.setProperty('--fg', C[cur.dataset.fg]);
+      setEdge(edgeOverride);
     };
 
     // One hole, start to finish
@@ -355,6 +376,18 @@
       hole.style.transform = `translate3d(${cx - r}px, ${cy - r}px, 0) scale(${r / 100})`;
       hole.style.setProperty('--open', (open * 100).toFixed(2) + '%');
     };
+    // the header items' far corners from the screen's centre, measured once (the header doesn't scroll)
+    let headerSpots = null;
+    const measureHeader = () => {
+      const w = innerWidth, h = innerHeight;
+      headerSpots = [...header.children].filter((el) => el.offsetParent).map((el) => {
+        const r = el.getBoundingClientRect();
+        const x = Math.abs(r.left - w / 2) > Math.abs(r.right - w / 2) ? r.left : r.right;
+        const y = Math.abs(r.top - h / 2) > Math.abs(r.bottom - h / 2) ? r.top : r.bottom;
+        return { el, x, y, on: false };
+      });
+      headerSpots.forEach((s) => { s.el.style.color = ''; });
+    };
     const intro = document.querySelector('.intro');
     const nameLetters = [...document.querySelectorAll('#big-name .l')];
     const run = () => {
@@ -363,6 +396,7 @@
       const r1 = Math.hypot(w, h) / 2;          // big enough to cover the corners
       let pinned = null;
       let covered = false;
+      let pinnedRadius = 0;
 
       apps.forEach((a) => {
         const rect = a.getBoundingClientRect();
@@ -386,12 +420,17 @@
         a.querySelector('.veil').style.opacity = String(1 - lift);
         a.querySelector('.track').inert = lift < 0.5;   // only clickable and focusable once you can see them
         if (a.dataset.openFg) a.querySelector('.stage').style.setProperty('--title', isPinned && open > 0.7 && close < 0.3 ? C[a.dataset.openFg] : C[a.dataset.fg]);
-        if (isPinned) pinned = a;
+        if (isPinned) { pinned = a; pinnedRadius = radius; }
         if (isPinned && open > 0.7 && close < 0.3) covered = true;
       });
 
-      // over a full black circle, the header reads in stone
-      header.style.color = covered ? C.stone : '';
+      // each header item turns stone once the circle covers it, so it never reads dark on black
+      if (!headerSpots) measureHeader();
+      headerSpots.forEach((s) => {
+        const on = Math.hypot(s.x - w / 2, s.y - h / 2) < pinnedRadius;
+        if (on !== s.on) { s.on = on; s.el.style.color = on ? C.stone : ''; }
+      });
+      setEdge(covered ? C.ink : null);
       if (pinned || !oGlyph) { hole.style.transform = 'scale(0)'; return; }
 
       const first = apps[0], last = apps[apps.length - 1];
@@ -506,10 +545,11 @@
       if (lb.hidden || !lbFrom) return;
       const btn = lbFrom;
       const box = { left: parseFloat(lbVideo.style.left), top: parseFloat(lbVideo.style.top), width: parseFloat(lbVideo.style.width) };
+      lb.classList.add('closing');
       lb.classList.remove('open');
       lbVideo.style.transform = fromRectTransform(btn.getBoundingClientRect(), box);
       const done = () => {
-        lb.hidden = true; lbVideo.pause(); btn.style.opacity = '';
+        lb.hidden = true; lb.classList.remove('closing'); lbVideo.pause(); btn.style.opacity = '';
         document.documentElement.style.overflow = '';
         if (lbKeyboard) btn.focus(); else btn.blur();
         lbFrom = null;
@@ -520,7 +560,11 @@
     lbVideo.addEventListener('click', closeClip);
     lb.querySelector('.lb-backdrop').addEventListener('click', closeClip);
     lbClose.addEventListener('click', closeClip);
-    addEventListener('keydown', (e) => { if (e.key === 'Escape') closeClip(); });
+    addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeClip();
+      // while the clip is open, Tab stays on its Close button rather than wandering the page behind
+      if (e.key === 'Tab' && !lb.hidden) { e.preventDefault(); lbClose.focus(); }
+    });
 
     let queued = false;
     const onScroll = () => {
@@ -534,10 +578,11 @@
     let lastW = innerWidth;
     addEventListener('resize', () => {
       document.querySelectorAll('.app-title').forEach((t) => { t._drop = null; });
+      headerSpots = null;
       if (innerWidth !== lastW) { lastW = innerWidth; fit(); }
       onScroll();
     });
-    document.fonts.ready.then(() => { fit(); onScroll(); requestAnimationFrame(() => body.classList.add('loaded')); });
+    document.fonts.ready.then(() => { fit(); headerSpots = null; onScroll(); requestAnimationFrame(() => body.classList.add('loaded')); });
     // measure the o again once Satoshi itself is ready to measure with
     document.fonts.load('500 100px Satoshi').then(() => { fit(); onScroll(); });
     addEventListener('load', onScroll);
