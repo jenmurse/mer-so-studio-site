@@ -115,7 +115,7 @@
     .stage { position: sticky; top: 0; height: 100lvh; overflow: hidden; }
     .window { position: absolute; inset: 0; background: var(--hole); clip-path: circle(0 at 50% 50%); will-change: clip-path; overflow: hidden; }
     .track {
-      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      position: absolute; top: 50svh; left: 50%; transform: translate(-50%, -50%);
       display: flex; align-items: center; gap: clamp(14px, 2vw, 32px);
     }
     /* Studiolo shows one clip at a time, large; each plays through, then hands over to the next */
@@ -159,7 +159,8 @@
     .veil { position: absolute; inset: 0; background: var(--hole); pointer-events: none; }
 
     .app-title {
-      position: absolute; left: var(--gutter); right: var(--gutter); bottom: clamp(20px, 4vh, 40px); z-index: 2;
+      /* measured from the visible screen, so a toolbar sliding back in never covers it */
+      position: absolute; left: var(--gutter); right: var(--gutter); bottom: calc(100lvh - 100svh + clamp(20px, 4svh, 40px)); z-index: 2;
       display: flex; justify-content: space-between; align-items: flex-end; gap: 24px;
       color: var(--title, currentColor); transition: color 0.5s; pointer-events: none;
     }
@@ -198,8 +199,8 @@
       .track.qs {
         /* centred in the space between the header and the title */
         --title-h: 170px;
-        --qs-h: min(62svh, calc(100lvh - var(--top) - var(--title-h) - 64px));
-        top: calc((var(--top) + 100lvh - var(--title-h)) / 2); left: 0; right: 0; transform: translateY(-50%);
+        --qs-h: min(62svh, calc(100svh - var(--top) - var(--title-h) - 64px));
+        top: calc((var(--top) + 100svh - var(--title-h)) / 2); left: 0; right: 0; transform: translateY(-50%);
         overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
         padding: 0 calc(50vw - var(--qs-h) * 0.247);
       }
@@ -378,7 +379,7 @@
         titleEl.style.transform = `translate3d(0, ${sink * titleEl._drop}px, 0)`;
         const win = a.querySelector('.window');
         const radius = isPinned ? lerp(lerp(r0 * appear, r1, open), r0, close) : 0;
-        win.style.clipPath = `circle(${radius}px at 50% 50%)`;
+        win.style.clipPath = `circle(${radius}px at 50% ${h / 2}px)`;   // centred on the visible screen, like the disc
         a.querySelector('.veil').style.opacity = String(1 - lift);
         a.querySelector('.track').inert = lift < 0.5;   // only clickable and focusable once you can see them
         if (a.dataset.openFg) a.querySelector('.stage').style.setProperty('--title', isPinned && open > 0.7 && close < 0.3 ? C[a.dataset.openFg] : C[a.dataset.fg]);
