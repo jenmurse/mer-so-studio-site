@@ -165,7 +165,7 @@
     }
     .veil { position: absolute; inset: 0; background: var(--hole-fill); pointer-events: none; }
     /* Safari tints its bars from pinned elements at the screen edges, so these hairlines tell it the colour on screen */
-    .edge { position: fixed; left: 0; right: 0; height: 1px; z-index: 40; background-color: var(--edge, var(--stone)); }
+    .edge { position: fixed; left: 0; right: 0; height: 12px; z-index: 40; background-color: var(--edge, var(--stone)); }
     .edge.top { top: 0; }
     .edge.bottom { bottom: 0; }
 
@@ -395,7 +395,6 @@
       const r0 = Math.min(w, h) * 0.21;          // the circle each app starts from
       const r1 = Math.hypot(w, h) / 2;          // big enough to cover the corners
       let pinned = null;
-      let covered = false;
       let pinnedRadius = 0;
 
       apps.forEach((a) => {
@@ -421,7 +420,6 @@
         a.querySelector('.track').inert = lift < 0.5;   // only clickable and focusable once you can see them
         if (a.dataset.openFg) a.querySelector('.stage').style.setProperty('--title', isPinned && open > 0.7 && close < 0.3 ? C[a.dataset.openFg] : C[a.dataset.fg]);
         if (isPinned) { pinned = a; pinnedRadius = radius; }
-        if (isPinned && open > 0.7 && close < 0.3) covered = true;
       });
 
       // each header item turns stone once the circle covers it, so it never reads dark on black
@@ -430,7 +428,7 @@
         const on = Math.hypot(s.x - w / 2, s.y - h / 2) < pinnedRadius;
         if (on !== s.on) { s.on = on; s.el.style.color = on ? C.stone : ''; }
       });
-      setEdge(covered ? C.ink : null);
+      setEdge(pinnedRadius >= h / 2 - 6 ? C.ink : null);   // black once the circle reaches the edges' middle
       if (pinned || !oGlyph) { hole.style.transform = 'scale(0)'; return; }
 
       const first = apps[0], last = apps[apps.length - 1];
