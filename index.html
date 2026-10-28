@@ -25,7 +25,9 @@
       --stone: #f4f4f2;
       --ink: #121211;
       --blue: #2961F6;
-      --hole: #0d0d0d;
+      --hole: #121211;   /* the same black as the ink, so Safari's bars never show two blacks */
+      /* black painted as an image: Safari tints its bars from pinned panels' background colour, and would read these as a black page */
+      --hole-fill: linear-gradient(var(--hole), var(--hole));
       --bg: var(--stone);
       --fg: var(--ink);
       --font-sans: 'Satoshi', sans-serif;
@@ -114,7 +116,7 @@
     .app { height: 320vh; position: relative; }
     /* as tall as the largest viewport, so the black reaches under a floating toolbar */
     .stage { position: sticky; top: 0; height: 100lvh; overflow: hidden; }
-    .window { position: absolute; inset: 0; background: var(--hole); clip-path: circle(0 at 50% 50%); will-change: clip-path; overflow: hidden; }
+    .window { position: absolute; inset: 0; background: var(--hole-fill); clip-path: circle(0 at 50% 50%); will-change: clip-path; overflow: hidden; }
     .track {
       position: absolute; top: 50svh; left: 50%; transform: translate(-50%, -50%);
       display: flex; align-items: center; gap: clamp(14px, 2vw, 32px);
@@ -133,7 +135,7 @@
     /* A clip, larger: grows out of where it sits, and goes back */
     .lightbox { position: fixed; inset: 0; z-index: 50; }
     .lightbox[hidden] { display: none; }
-    .lb-backdrop { position: absolute; inset: 0; background: var(--hole); opacity: 0; transition: opacity 0.5s var(--ease); }
+    .lb-backdrop { position: absolute; inset: 0; background: var(--hole-fill); opacity: 0; transition: opacity 0.5s var(--ease); }
     .lightbox.open .lb-backdrop { opacity: 1; }
     .lb-video { position: absolute; transform-origin: 0 0; transition: transform 0.6s var(--ease); cursor: pointer; }
     .lb-close { position: absolute; top: var(--gutter); right: var(--gutter); background: none; border: 0; color: var(--stone); cursor: pointer; opacity: 0; transition: opacity 0.3s; }
@@ -157,7 +159,7 @@
       .cursor.open { transform: scale(1); }
       .cursor.open span { opacity: 1; transition-delay: 0.12s; }
     }
-    .veil { position: absolute; inset: 0; background: var(--hole); pointer-events: none; }
+    .veil { position: absolute; inset: 0; background: var(--hole-fill); pointer-events: none; }
 
     .app-title {
       /* measured from the visible screen, so a toolbar sliding back in never covers it */
