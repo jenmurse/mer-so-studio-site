@@ -38,7 +38,8 @@
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     /* the page colour lives on the root, so Safari's toolbar area and the end of the page match it */
-    html { background: var(--bg); transition: background-color 0.9s var(--ease); scroll-snap-type: y proximity; }
+    /* no fade here: Safari tints its toolbar from this colour and can keep a value caught mid-fade. The body does the fading */
+    html { background: var(--bg); scroll-snap-type: y proximity; }
     .app { scroll-snap-align: start; }
     /* on touch, snapping fights the pinned sections, so scrolling stays free */
     @media (hover: none) { html { scroll-snap-type: none; } }
