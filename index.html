@@ -37,7 +37,8 @@
       --optical: -0.06em;
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { background: var(--stone); scroll-snap-type: y proximity; }
+    /* the page colour lives on the root, so Safari's toolbar area and the end of the page match it */
+    html { background: var(--bg); transition: background-color 0.9s var(--ease); scroll-snap-type: y proximity; }
     .app { scroll-snap-align: start; }
     body {
       background: var(--bg);
@@ -103,10 +104,13 @@
       transition: --open 0.7s var(--ease);
     }
     #the-o:hover .o-fill { --open: 0%; }
+    /* touch screens have no hover, so the ring stays off */
+    @media (hover: none) { .o-fill { display: none; } }
 
     /* ── Apps: the hole widens to black, then the work appears, centred and still ── */
     .app { height: 320vh; position: relative; }
-    .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+    /* as tall as the largest viewport, so the black reaches under a floating toolbar */
+    .stage { position: sticky; top: 0; height: 100lvh; overflow: hidden; }
     .window { position: absolute; inset: 0; background: var(--hole); clip-path: circle(0 at 50% 50%); will-change: clip-path; overflow: hidden; }
     .track {
       position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
@@ -188,8 +192,16 @@
       .about .label, .about .body { grid-column: 1; }
       .app-title { flex-direction: column; align-items: flex-start; }
       .side { align-items: flex-start; text-align: left; }
-      .track.qs { display: grid; grid-template-columns: repeat(2, auto); }
-      .track.qs video { height: 30svh; }
+      /* Quiet Surface: one screen in the middle, the others waiting to the right; swipe across */
+      .track.qs {
+        --qs-h: min(60svh, calc(100svh - var(--top) - 290px));
+        top: calc(var(--top) + 16px); left: 0; right: 0; transform: none;
+        overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+        padding: 0 calc(50vw - var(--qs-h) * 0.247);
+      }
+      .track.qs::-webkit-scrollbar { display: none; }
+      .track.qs .clip { flex: none; scroll-snap-align: center; }
+      .track.qs video { height: var(--qs-h); }
     }
     @media (prefers-reduced-motion: reduce) {
       body, .app-title { transition: none; }
@@ -318,8 +330,8 @@
         const r = b.getBoundingClientRect();
         return r.top <= mid && r.bottom > mid;
       }) || blocks[0]);
-      body.style.setProperty('--bg', C[cur.dataset.bg]);
-      body.style.setProperty('--fg', C[cur.dataset.fg]);
+      document.documentElement.style.setProperty('--bg', C[cur.dataset.bg]);
+      document.documentElement.style.setProperty('--fg', C[cur.dataset.fg]);
     };
 
     // One hole, start to finish
@@ -453,7 +465,9 @@
     const lbClose = lb.querySelector('.lb-close');
     let lbFrom = null;
     const fromRectTransform = (r, box) => `translate(${r.left - box.left}px, ${r.top - box.top}px) scale(${r.width / box.width})`;
-    const openClip = (btn) => {
+    let lbKeyboard = false;
+    const openClip = (btn, keyboard) => {
+      lbKeyboard = keyboard;
       const src = btn.querySelector('video');
       lbFrom = btn;
       lbVideo.src = src.currentSrc || src.src;
@@ -474,7 +488,7 @@
       requestAnimationFrame(() => { lb.classList.add('open'); lbVideo.style.transform = 'none'; });
       try { lbVideo.currentTime = src.currentTime; } catch (e) {}
       if (!reduced) lbVideo.play().catch(() => {});
-      lbClose.focus();
+      if (keyboard) lbClose.focus();
     };
     const closeClip = () => {
       if (lb.hidden || !lbFrom) return;
@@ -485,11 +499,12 @@
       const done = () => {
         lb.hidden = true; lbVideo.pause(); btn.style.opacity = '';
         document.documentElement.style.overflow = '';
-        btn.focus(); lbFrom = null;
+        if (lbKeyboard) btn.focus(); else btn.blur();
+        lbFrom = null;
       };
       if (reduced) done(); else lbVideo.addEventListener('transitionend', done, { once: true });
     };
-    document.querySelectorAll('.clip').forEach((btn) => btn.addEventListener('click', () => openClip(btn)));
+    document.querySelectorAll('.clip').forEach((btn) => btn.addEventListener('click', (e) => openClip(btn, e.detail === 0)));
     lbVideo.addEventListener('click', closeClip);
     lb.querySelector('.lb-backdrop').addEventListener('click', closeClip);
     lbClose.addEventListener('click', closeClip);
@@ -501,6 +516,8 @@
     name.addEventListener('transitionend', onScroll);
     addEventListener('resize', () => { fit(); onScroll(); });
     document.fonts.ready.then(() => { fit(); onScroll(); requestAnimationFrame(() => body.classList.add('loaded')); });
+    // measure the o again once Satoshi itself is ready to measure with
+    document.fonts.load('500 100px Satoshi').then(() => { fit(); onScroll(); });
     addEventListener('load', onScroll);
     fit(); onScroll();
   </script>
