@@ -18,7 +18,8 @@
   <link rel="icon" type="image/svg+xml" href="media/favicon-dot.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+  <!-- Instrument Serif is Quiet Surface's own type, used only inside its panel -->
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
   <link href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -130,8 +131,43 @@
     .clip:active { transform: scale(0.98); }
     .clip:focus-visible { outline: 2px solid var(--stone); outline-offset: 4px; }
     .clip video { display: block; width: auto; }
-    /* as tall as the screen allows, but four always fit across */
-    .track.qs video { height: min(64svh, calc((100vw - 2 * var(--gutter) - 3 * clamp(14px, 2vw, 32px)) / 4 / 0.494)); }
+    /* Quiet Surface: the app's own line in its serif, and three phones in the app's true light colours.
+       The scene fills the space between the header and the big name */
+    .track.qs {
+      --qs-paper: #F5F2EE;
+      --title-space: calc(100lvh - 100svh + clamp(20px, 4svh, 40px) + clamp(2.4rem, 6.4vw, 7.4rem) + 28px);
+      top: var(--top); bottom: var(--title-space); left: var(--gutter); right: var(--gutter); transform: none;
+      display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: clamp(40px, 5vw, 96px);
+    }
+    .qs-line {
+      font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; color: var(--qs-paper);
+      font-size: clamp(1.6rem, 2.1vw, 2.3rem); line-height: 1.05; letter-spacing: -0.01em;
+      max-width: 9em; text-wrap: balance; margin-left: -0.03em;
+    }
+    .qs-line em { font-style: italic; }
+    /* three phones: the week being surfaced in front, ideas and what keeps coming up behind it */
+    /* never taller than the room between the header and the name, so short laptop screens keep their margins */
+    .qs-phones { --ph: min(70svh, 720px, calc(100svh - var(--top) - clamp(20px, 4svh, 40px) - clamp(2.4rem, 6.4vw, 7.4rem) - 64px)); position: relative; isolation: isolate; height: var(--ph); width: calc(var(--ph) * 0.462 * 2.2); }
+    .phone {
+      --pw: calc(var(--ph) * 0.462);
+      position: absolute; bottom: 0; width: var(--pw); aspect-ratio: 390 / 844; box-sizing: content-box;
+      padding: calc(var(--pw) * 0.034); border-radius: calc(var(--pw) * 0.16);
+      background: #0b0b0c; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 30px 60px rgba(0, 0, 0, 0.45);
+      /* three phones on a ring: --x is the place across it (-1 to 1), --d how far back (0 in front) */
+      left: calc(50% - var(--pw) * 0.534); transform-origin: 50% 100%;
+      --dx: calc(var(--pw) * 0.64); --dy: calc(var(--ph) * -0.08); --sc: 0.86;
+      transform: translate(calc(var(--dx) * var(--x, 0)), calc(var(--pw) * 0.034 + var(--dy) * var(--d, 0))) scale(calc(1 - (1 - var(--sc)) * var(--d, 0)));
+    }
+    .phone img, .phone video { width: 100%; height: 100%; object-fit: cover; border-radius: calc(var(--pw) * 0.126); }
+    /* an optional muted loop plays over the still once it has a source */
+    .phone video { position: absolute; inset: calc(var(--pw) * 0.034); width: calc(100% - var(--pw) * 0.068); height: calc(100% - var(--pw) * 0.068); }
+    /* Weekly surface starts in front; scrolling on brings Ideas, then Patterns (main script) */
+    .phone.surface { z-index: 3; }
+    .phone.ideas { --x: 1; --d: 1; z-index: 2; }
+    .phone.patterns { --x: -1; --d: 1; z-index: 1; }
+    /* on touch screens a sideways swipe or a tap turns them too; vertical scrolling still passes through */
+    .qs-phones { touch-action: pan-y; }
+    #qs { height: 430vh; }
 
     /* A clip, larger: grows out of where it sits, and goes back */
     .lightbox { position: fixed; inset: 0; z-index: 50; }
@@ -207,29 +243,43 @@
       .about .label, .about .body { grid-column: 1; }
       .app-title { flex-direction: column; align-items: flex-start; }
       .side { align-items: flex-start; text-align: left; }
-      /* Quiet Surface: one screen in the middle, the others waiting to the right; swipe across */
+      .track.qs { --title-space: calc(100lvh - 100svh + clamp(20px, 4svh, 40px) + 130px); }
+      .qs-phones .phone { --ph-max: 400px; }
+    }
+    /* Quiet Surface on phones and portrait tablets: the line above, the phones under it */
+    @media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
       .track.qs {
-        /* centred in the space between the header and the title */
-        --title-h: 170px;
-        --qs-h: min(62svh, calc(100svh - var(--top) - var(--title-h) - 64px));
-        top: calc((var(--top) + 100svh - var(--title-h)) / 2); left: 0; right: 0; transform: translateY(-50%);
-        overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
-        padding: 0 calc(50vw - var(--qs-h) * 0.247);
+        top: calc(var(--top) + 24px);
+        grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); justify-content: stretch; align-items: start; gap: 40px;
       }
-      .track.qs::-webkit-scrollbar { display: none; }
-      .track.qs .clip { flex: none; scroll-snap-align: center; }
-      .track.qs video { height: var(--qs-h); }
+      .qs-line { font-size: clamp(1.6rem, 6.6vw, 2.3rem); }
+      /* the phones take whatever height is left under the line */
+      .qs-phones { container-type: size; height: 100%; width: 100%; margin: 0; }
+      /* sized to fit all three across, centred in the room left */
+      .qs-phones .phone { --ph: min(calc(100cqh - 24px), calc(100cqw * 1.12), var(--ph-max, 560px)); bottom: calc((100cqh - var(--ph)) / 2); }
+      .phone { --dx: calc(var(--pw) * 0.52); --dy: calc(var(--ph) * -0.07); --sc: 0.84; }
     }
     @media (prefers-reduced-motion: reduce) {
       body, .app-title { transition: none; }
       .big-name > span, .intro-small p { transition: none; transform: none; opacity: 1; }
       .hole, .veil { display: none; }
-      .app, .intro { height: auto; }
+      .app, .intro, #qs { height: auto; }
       .app { margin-top: 0; scroll-margin-top: 0; }
       .intro-stage { position: relative; }
       .stage { position: relative; }
       .window { position: relative; clip-path: none; height: 100%; overflow-x: auto; }
       .track { position: relative; top: auto; left: auto; transform: none; height: 100%; padding: 0 var(--gutter); }
+      /* the scripted colour changes don't run here, so set type that reads on both stone and black */
+      .app-title { color: var(--stone); }
+      header { color: #fff; mix-blend-mode: difference; }
+      .edge { display: none; }
+      /* every section is one still screen here, so scrolling settles on each in turn */
+      html { scroll-snap-type: y mandatory; }
+      .intro, .app, .about { scroll-snap-align: start; }
+      /* About carries its own black, so the page colour never shows through as it arrives */
+      .about { background: var(--ink); color: var(--stone); }
+      .track.studiolo { margin-inline: auto; }
+      .track.qs { position: absolute; height: auto; padding: 0; }
       .lb-backdrop, .lb-video, .lb-close { transition: none; }
     }
   </style>
@@ -269,7 +319,7 @@
           <div class="veil"></div>
         </div>
         <div class="app-title"><h2 id="st-h">Studiolo</h2>
-          <div class="side mono"><span>01</span><span>Visual library and moodboard app</span><a href="https://www.withstudiolo.com" target="_blank" rel="noopener">withstudiolo.com →</a></div>
+          <div class="side mono"><span>Visual library and moodboard app</span><a href="https://www.withstudiolo.com" target="_blank" rel="noopener">withstudiolo.com →</a></div>
         </div>
       </div>
     </section>
@@ -277,16 +327,22 @@
     <section class="app" id="qs" data-bg="stone" data-fg="ink" data-open-fg="stone" aria-labelledby="qs-h">
       <div class="stage">
         <div class="window">
-          <div class="track qs" role="group" aria-label="Quiet Surface on iPhone: rating the week, keeping ideas, what keeps coming up, and the weekly reminder on the home screen.">
-            <button class="clip" type="button" aria-label="View larger: Rating the week"><video src="media/qs-clip-1.mp4" poster="media/qs-clip-1.jpg" muted loop playsinline></video></button>
-            <button class="clip" type="button" aria-label="View larger: Keeping ideas"><video src="media/qs-clip-2.mp4" poster="media/qs-clip-2.jpg" muted loop playsinline></video></button>
-            <button class="clip" type="button" aria-label="View larger: What keeps coming up"><video src="media/qs-clip-3.mp4" poster="media/qs-clip-3.jpg" muted loop playsinline></video></button>
-            <button class="clip" type="button" aria-label="View larger: The weekly reminder"><video src="media/qs-clip-4.mp4" poster="media/qs-clip-4.jpg" muted loop playsinline></video></button>
+          <div class="track qs">
+            <p class="qs-line">A quiet place to <em>surface</em> what matters.</p>
+            <div class="qs-phones" role="img" aria-label="Quiet Surface on iPhone, three screens: the weekly surface, with each part of the week rated, saved ideas, and what keeps coming up over the weeks.">
+              <div class="phone patterns"><img src="media/qs-patterns.jpg" alt="" width="780" height="1695" loading="lazy" decoding="async"></div>
+              <div class="phone ideas"><img src="media/qs-ideas.jpg" alt="" width="780" height="1695" loading="lazy" decoding="async"></div>
+              <div class="phone surface"><img src="media/qs-surface.jpg" alt="" width="780" height="1695" loading="lazy" decoding="async">
+                <!-- Slot for a short muted loop from the app preview video: add src="media/qs-loop.mp4" and remove hidden.
+                     Encode it 780x1688 (or the same 390:844 shape), H.264 tagged bt709, so Safari keeps its colours. -->
+                <video muted loop playsinline preload="none" aria-hidden="true" hidden></video>
+              </div>
+            </div>
           </div>
           <div class="veil"></div>
         </div>
         <div class="app-title"><h2 id="qs-h">Quiet Surface</h2>
-          <div class="side mono"><span>02</span><span>Weekly reflection app</span><a href="https://quietsurface.app" target="_blank" rel="noopener">quietsurface.app →</a></div>
+          <div class="side mono"><span>Weekly reflection app</span><a href="https://quietsurface.app" target="_blank" rel="noopener">quietsurface.app →</a></div>
         </div>
       </div>
     </section>
@@ -388,6 +444,56 @@
       headerSpots.forEach((s) => { s.el.style.color = ''; });
     };
     const nameLetters = [...document.querySelectorAll('#big-name .l')];
+    // Quiet Surface's phones sit on a ring: scrolling through the panel turns it, Weekly surface, Ideas, Patterns.
+    // On touch screens a sideways swipe or a tap turns it by hand; that holds until scrolling reaches the same phone
+    const qsPhones = document.querySelector('.qs-phones');
+    const qsRing = ['surface', 'ideas', 'patterns'].map((n) => qsPhones.querySelector('.' + n));
+    let qsShown = 0, qsManual = null, qsTween = 0;
+    const qsPlace = (s) => {
+      qsShown = s;
+      const at = qsRing.map((el, i) => {
+        const a = (i - s) * 2 * Math.PI / 3;
+        el.style.setProperty('--x', (Math.sin(a) / Math.sin(2 * Math.PI / 3)).toFixed(4));
+        el.style.setProperty('--d', ((1 - Math.cos(a)) / 1.5).toFixed(4));
+        return { el, front: Math.cos(a) };
+      });
+      at.sort((p, q) => p.front - q.front).forEach((p, i) => { p.el.style.zIndex = i + 1; });
+    };
+    const qsScroll = (y, isPinned) => {
+      const fromScroll = easeIO(clamp((y - 0.95) / 0.5)) + easeIO(clamp((y - 1.85) / 0.5));
+      if (!isPinned) qsManual = null;
+      // the same phone is in front either way, so scrolling can take over without a jump
+      if (qsManual !== null && !qsTween && Number.isInteger(fromScroll) && (qsManual - fromScroll) % 3 === 0) qsManual = null;
+      if (!qsTween) qsPlace(qsManual ?? fromScroll);
+    };
+    const qsTurn = (dir) => {
+      const from = qsShown, to = (qsManual ?? Math.round(qsShown)) + dir;
+      qsManual = to;
+      cancelAnimationFrame(qsTween);
+      if (reduced) { qsTween = 0; qsPlace(to); return; }
+      const t0 = performance.now();
+      const step = (now) => {
+        const k = clamp((now - t0) / 600);
+        qsPlace(lerp(from, to, 1 - Math.pow(1 - k, 3)));
+        qsTween = k < 1 ? requestAnimationFrame(step) : 0;
+      };
+      qsTween = requestAnimationFrame(step);
+    };
+    qsPlace(0);
+    let qsDown = null;
+    qsPhones.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') qsDown = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+    qsPhones.addEventListener('pointercancel', () => { qsDown = null; });
+    qsPhones.addEventListener('pointerup', (e) => {
+      if (!qsDown || e.pointerType !== 'touch') return;
+      const dx = e.clientX - qsDown.x, dy = e.clientY - qsDown.y, quick = performance.now() - qsDown.t < 400;
+      qsDown = null;
+      const swipe = Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5;
+      const tap = quick && Math.hypot(dx, dy) < 10;
+      const box = qsPhones.getBoundingClientRect();
+      if (swipe) qsTurn(dx < 0 ? 1 : -1);
+      else if (tap) qsTurn(e.clientX < box.left + box.width * 0.3 ? -1 : 1);   // a phone at the side comes forward; the front one moves on
+    });
+
     const run = () => {
       const w = innerWidth, h = innerHeight;
       const r0 = Math.min(w, h) * 0.21;          // the circle each app starts from
@@ -414,6 +520,7 @@
         win.style.clipPath = `circle(${radius}px at 50% ${h / 2}px)`;   // centred on the visible screen, like the disc
         a.querySelector('.veil').style.opacity = String(1 - lift);
         a.querySelector('.track').inert = lift < 0.5;   // only clickable and focusable once you can see them
+        if (a.id === 'qs') qsScroll(y, isPinned);
         if (a.dataset.openFg) a.querySelector('.stage').style.setProperty('--title', isPinned && open > 0.7 && close < 0.3 ? C[a.dataset.openFg] : C[a.dataset.fg]);
         if (isPinned) { pinned = a; pinnedRadius = radius; }
       });
@@ -455,7 +562,7 @@
       const io = new IntersectionObserver((entries) => {
         entries.forEach((e) => {
           if (e.target.querySelector('[data-sequence]')) { e.isIntersecting ? sequence.play() : sequence.pause(); return; }
-          e.target.querySelectorAll('video').forEach((v) => e.isIntersecting ? v.play().catch(() => {}) : v.pause());
+          e.target.querySelectorAll('video:not([hidden])').forEach((v) => e.isIntersecting ? v.play().catch(() => {}) : v.pause());
         });
       }, { threshold: 0.05 });
       apps.forEach((a) => io.observe(a));
@@ -554,6 +661,32 @@
       // while the clip is open, Tab stays on its Close button rather than wandering the page behind
       if (e.key === 'Tab' && !lb.hidden) { e.preventDefault(); lbClose.focus(); }
     });
+
+    // Reduced motion snaps from section to section (CSS). A small turn of a mouse wheel would be pulled back
+    // to where it began, so once the wheel stops, carry it on to the next section in that direction
+    if (reduced) {
+      const stops = [...document.querySelectorAll('.intro, .app, .about')];
+      const nearest = (y) => stops.reduce((best, el, i) => Math.abs(el.offsetTop - y) < Math.abs(stops[best].offsetTop - y) ? i : best, 0);
+      // where the page last came to rest: by the time a wheel event arrives the page may already have moved
+      let settled = scrollY, still;
+      addEventListener('scroll', () => { clearTimeout(still); still = setTimeout(() => { settled = scrollY; }, 150); }, { passive: true });
+      let from = null, turned = 0, rest;
+      addEventListener('wheel', (e) => {
+        if (!lb.hidden || e.ctrlKey) return;
+        if (from === null) { from = settled; turned = 0; }
+        turned += e.deltaY;
+        clearTimeout(rest);
+        rest = setTimeout(() => {
+          const i = nearest(from), el = stops[i], dir = Math.sign(turned), start = from;
+          from = null;
+          if (!dir || nearest(scrollY) !== i) return;   // already moved on by itself
+          // a section taller than the screen scrolls through to its own edge first
+          const inside = el.offsetHeight > innerHeight + 2 && (dir > 0 ? start + innerHeight < el.offsetTop + el.offsetHeight - 2 : start > el.offsetTop + 2);
+          const next = stops[i + dir];
+          if (next && !inside) scrollTo({ top: next.offsetTop, behavior: 'smooth' });
+        }, 110);
+      }, { passive: true });
+    }
 
     let queued = false;
     const onScroll = () => {
