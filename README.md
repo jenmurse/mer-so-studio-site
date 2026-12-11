@@ -65,6 +65,17 @@ With Reduce Motion on, the circle animation doesn't run. Each section is one sti
 snaps from one to the next. The colour changes are scripted too, so anything new that sits on black needs
 its own colour set in the `prefers-reduced-motion` block.
 
+## Work and Editions
+
+"Work" in the header opens a full screen with every project, name over label. To add a project, add one
+line to the `#index` list in `index.html` and its own `.app` section. About and the name at top left jump
+under a circle in the destination's color, so the page's slow color fade never shows as a flash.
+
+The Editions panel (Mer So Editions, the riso line) fills the screen with one artwork at a time, held for
+nine seconds, then a slow dissolve: `media/ed-marble`, `ed-arch` and `ed-wave` (`.mp4` loops, 864x1080, with
+a matching `.jpg` of the first frame). With Reduce Motion on it is the first still. There is no link until
+the shop exists; its address goes where "Coming early 2027" is.
+
 ## Credit
 
 Design and build by [Jen Murse](https://jenmurse.com). Typefaces are licensed from their foundries
