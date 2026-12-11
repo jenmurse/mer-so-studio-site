@@ -6,10 +6,10 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 HERE = Path(__file__).resolve().parent.parent
-RAW = HERE.parent / 'quiet-surface/design/app-store/v2-refresh/raw'
+RAW = HERE.parent / 'quiet-surface/design/refresh-v2/shots'
 INK = (0, 0, 0)
 
-for name, src in (('surface', '01-surface'), ('ideas', '03-ideas'), ('patterns', '04a-patterns-top')):
+for name, src in (('surface', 'app-ios-surface-light'), ('ideas', 'app-ios-ideas-light'), ('patterns', 'app-ios-patterns-light')):
     im = Image.open(RAW / f'{src}.png').convert('RGB')
     assert im.size == (1320, 2868), im.size
     d = ImageDraw.Draw(im)
