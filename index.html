@@ -889,6 +889,17 @@
       if (innerWidth !== lastW) { lastW = innerWidth; fit(); }
       onScroll();
     });
+    // Reduce Motion switched while the page is open: the two versions are laid out differently, so start again
+    // in the other one, at the section that was on screen
+    matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => {
+      try { sessionStorage.setItem('section', lastBlock ? lastBlock.id : ''); } catch (e) {}
+      location.reload();
+    });
+    try {
+      const back = sessionStorage.getItem('section');
+      sessionStorage.removeItem('section');
+      if (back && document.getElementById(back)) addEventListener('load', () => { settle(); goTo('#' + back); });
+    } catch (e) {}
     document.fonts.ready.then(() => { fit(); headerSpots = null; onScroll(); requestAnimationFrame(() => body.classList.add('loaded')); });
     // measure the o again once Satoshi itself is ready to measure with
     document.fonts.load('500 100px Satoshi').then(() => { fit(); onScroll(); });
