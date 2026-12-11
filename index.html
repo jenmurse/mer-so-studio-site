@@ -79,7 +79,7 @@
     main { position: relative; z-index: 1; }
 
     /* ── Intro: small type in its places, the name at the foot ── */
-    .intro { height: 280vh; position: relative; }
+    .intro { height: 130vh; position: relative; }
     .intro-stage {
       position: sticky; top: 0; height: 100svh;
       display: flex; flex-direction: column; justify-content: flex-end;
@@ -112,10 +112,11 @@
     @media (hover: none) { .o-fill { display: none; } }
 
     /* ── Apps: the hole widens to black, then the work appears, centred and still ── */
-    .app { height: 320vh; position: relative; }
+    /* each app starts a screen early, under what came before, so the circle never waits on an empty page */
+    .app { height: 310vh; margin-top: -100vh; position: relative; scroll-margin-top: -60vh; }
     /* as tall as the largest viewport, so the black reaches under a floating toolbar */
-    .stage { position: sticky; top: 0; height: 100lvh; overflow: hidden; }
-    .window { position: absolute; inset: 0; background: var(--hole-fill); clip-path: circle(0 at 50% 50%); will-change: clip-path; overflow: hidden; }
+    .stage { position: sticky; top: 0; height: 100lvh; overflow: hidden; pointer-events: none; }
+    .window { position: absolute; inset: 0; background: var(--hole-fill); pointer-events: auto; clip-path: circle(0 at 50% 50%); will-change: clip-path; overflow: hidden; }
     .track {
       position: absolute; top: 50svh; left: 50%; transform: translate(-50%, -50%);
       display: flex; align-items: center; gap: clamp(14px, 2vw, 32px);
@@ -203,9 +204,6 @@
       header nav { display: none; }
       .intro-small { grid-template-columns: 1fr; row-gap: 14px; }
       .about { grid-template-columns: 1fr; row-gap: 20px; }
-      /* less thumb travel on a phone; the sequence keeps its proportions */
-      .intro { height: 200vh; }
-      .app { height: 250vh; }
       .about .label, .about .body { grid-column: 1; }
       .app-title { flex-direction: column; align-items: flex-start; }
       .side { align-items: flex-start; text-align: left; }
@@ -227,6 +225,7 @@
       .big-name > span, .intro-small p { transition: none; transform: none; opacity: 1; }
       .hole, .veil { display: none; }
       .app, .intro { height: auto; }
+      .app { margin-top: 0; scroll-margin-top: 0; }
       .intro-stage { position: relative; }
       .stage { position: relative; }
       .window { position: relative; clip-path: none; height: 100%; overflow-x: auto; }
@@ -388,7 +387,6 @@
       });
       headerSpots.forEach((s) => { s.el.style.color = ''; });
     };
-    const intro = document.querySelector('.intro');
     const nameLetters = [...document.querySelectorAll('#big-name .l')];
     const run = () => {
       const w = innerWidth, h = innerHeight;
@@ -400,21 +398,19 @@
       apps.forEach((a) => {
         const rect = a.getBoundingClientRect();
         const isPinned = rect.top <= 0 && rect.bottom >= h;
-        const t = clamp(-rect.top / (rect.height - h));
-        const first = a === apps[0];
-        const appear = 1;   // the circle is already there when the app arrives
-        // A stop: the name sits at the foot under the full circle for a moment before anything moves
-        const HOLD = 0.12;
-        const open = easeIO(clamp((t - HOLD) / 0.28));
-        const close = easeIO(clamp((t - 0.88) / 0.12));         // shrinks back to the hole at the end
-        // the work appears only once the circle is fully open, and goes before it closes
-        const lift = easeIO(clamp((t - HOLD - 0.3) / 0.1)) * (1 - easeIO(clamp((t - 0.82) / 0.06)));
+        // timed in screen-heights, so the circle is as quick whatever the section's length
+        const y = -rect.top / h;
+        const end = rect.height / h - 1;
+        const open = easeIO(clamp(y / 0.55));
+        const close = easeIO(clamp((y - (end - 0.4)) / 0.4));   // shrinks back to the hole at the end
+        // the work comes in as the circle finishes opening, and goes before it closes
+        const lift = easeIO(clamp((y - 0.35) / 0.25)) * (1 - easeIO(clamp((y - (end - 0.5)) / 0.2)));
         const titleEl = a.querySelector('.app-title');
-        const sink = easeIO(clamp((t - 0.88) / 0.12));
+        const sink = close;
         if (titleEl._drop == null) titleEl._drop = titleEl.offsetHeight + parseFloat(getComputedStyle(titleEl).bottom) + 8;
         titleEl.style.transform = `translate3d(0, ${sink * titleEl._drop}px, 0)`;
         const win = a.querySelector('.window');
-        const radius = isPinned ? lerp(lerp(r0 * appear, r1, open), r0, close) : 0;
+        const radius = isPinned ? lerp(lerp(r0, r1, open), r0, close) : 0;
         win.style.clipPath = `circle(${radius}px at 50% ${h / 2}px)`;   // centred on the visible screen, like the disc
         a.querySelector('.veil').style.opacity = String(1 - lift);
         a.querySelector('.track').inert = lift < 0.5;   // only clickable and focusable once you can see them
@@ -429,26 +425,21 @@
         if (on !== s.on) { s.on = on; s.el.style.color = on ? C.stone : ''; }
       });
       setEdge(pinnedRadius >= h / 2 - 6 ? C.ink : null);   // black once the circle reaches the edges' middle
+      // the name fades letter by letter in the first quarter-screen of scrolling
+      const p = clamp(scrollY / (h * 0.25));
+      nameLetters.forEach((el, i) => {
+        const t = easeIO(clamp((p - i * 0.06) / 0.7));
+        el.style.opacity = String(1 - t);
+        el.style.transform = `translate3d(0, ${-t * 24}px, 0)`;
+      });
       if (pinned || !oGlyph) { hole.style.transform = 'scale(0)'; return; }
 
       const first = apps[0], last = apps[apps.length - 1];
       const firstTop = first.offsetTop, lastEnd = last.offsetTop + last.offsetHeight - h;
       if (scrollY < firstTop) {
-        // The name fades letter by letter while the circle grows in the middle, so the screen is never empty
-        const ir = intro.getBoundingClientRect();
-        const p = clamp(-ir.top / (ir.height - h));
-        nameLetters.forEach((el, i) => {
-          const t = easeIO(clamp((p - i * 0.06) / 0.26));   // all gone by halfway through the hold
-          el.style.opacity = String(1 - t);
-          el.style.transform = `translate3d(0, ${-t * 24}px, 0)`;
-        });
-        // the circle starts as the last letters go, and is full size by the time Quiet Surface settles
-        // full size by the time Quiet Surface's title comes up from the bottom of the screen
-        // the circle waits until the name has fully gone, then grows to full size as the title arrives
-        const gone = (ir.height - h) * 0.5;
-        const g = clamp((scrollY - gone) / ((firstTop - h * 0.15) - gone));
-        const grow = 1 - (1 - g) * (1 - g);   // visible straight away, settling gently
-        placeHole(w / 2, h / 2, r0 * grow);
+        // the circle grows in the middle as the name goes, full size when Studiolo takes over
+        const g = clamp(scrollY / firstTop);
+        placeHole(w / 2, h / 2, r0 * (1 - (1 - g) * (1 - g)));
       } else if (scrollY <= lastEnd) {
         // Between apps: the hole waits in the middle while the next section arrives
         placeHole(w / 2, h / 2, r0);
