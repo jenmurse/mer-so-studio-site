@@ -46,10 +46,8 @@ python3 -m http.server 8000
 
 ## The Quiet Surface panel
 
-The app's own line, "A quiet place to surface what matters.", set small in Instrument Serif (the app's
-type, used only in this panel), beside three phones: Weekly surface, Ideas, Patterns. Scrolling through
-the panel turns them so each comes to the front in that order. On touch screens a sideways swipe or a tap
-turns them too.
+Three phones: Weekly surface, Ideas, Patterns. Scrolling through the panel turns them so each comes to the
+front in that order. On touch screens a sideways swipe or a tap turns them too.
 
 The screens are stills (`media/qs-surface.jpg`, `qs-ideas.jpg`, `qs-patterns.jpg`) made from the app's
 simulator captures, light mode only. When the captures change, run `python3 scripts/qs-screens.py`.
@@ -64,6 +62,21 @@ the page.
 With Reduce Motion on, the circle animation doesn't run. Each section is one still screen and scrolling
 snaps from one to the next. The colour changes are scripted too, so anything new that sits on black needs
 its own colour set in the `prefers-reduced-motion` block.
+
+## Phone address bar
+
+Everything is laid out for Safari's big address bar. When the bar shrinks, the script sets `--grow` to the
+extra height, and the titles ease down to the new foot of the screen while the work stays centered (with
+Reduce Motion they move at once). It is 0 on desktop.
+
+Safari paints a solid color behind its bars whenever a fixed or sticky element sits at the screen edge, and
+reads that color from the two `.edge` strips. Editions is the exception: its art runs under the bars. So on
+touch screens it is held in place by a scroll-linked animation (`ed-pin`) instead of `sticky`, the strips are
+removed, and the art reaches `--bleed` past the screen. Don't make it sticky again or the bars go solid.
+Browsers without scroll-linked animations get black bars there.
+
+With Reduce Motion the bars show the page itself, so on touch screens each section carries its own color or
+art `--bleed` past the screen at both ends.
 
 ## Work and Editions
 

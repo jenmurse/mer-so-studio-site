@@ -18,8 +18,7 @@
   <link rel="icon" type="image/svg+xml" href="media/favicon-dot.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- Instrument Serif is Quiet Surface's own type, used only inside its panel -->
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400&display=swap" rel="stylesheet">
   <link href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -38,11 +37,19 @@
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
       /* Large Satoshi sits a little in from its box; pull it back to the gutter */
       --optical: -0.06em;
+      /* how much taller the screen is once a phone browser's address bar shrinks; set by the script, 0 everywhere else */
+      --grow: 0px;
+      --bleed: 120px;   /* how far a section's colour or art reaches past the visible screen, under Safari's bars */
     }
+    /* everything is laid out for the big address bar; when it shrinks, the type follows the foot of the screen
+       and the work stays centred, so the spacing is the same either way */
+    .big-name, .app-title, .index ul { translate: 0 var(--grow); }
+    .track.studiolo, .qs-phones { translate: 0 calc(var(--grow) / 2); }
+    .big-name, .index ul, .track.studiolo, .qs-phones { transition: translate 0.4s var(--ease); }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     /* the page colour lives on the root, so Safari's toolbar area and the end of the page match it */
     /* no fade here: Safari tints its toolbar from this colour and can keep a value caught mid-fade. The body does the fading */
-    html { background: var(--bg); }
+    html { background: var(--root, var(--bg)); }
     body {
       background: var(--bg);
       color: var(--fg);
@@ -112,11 +119,11 @@
     /* the page's slow colour fade is for scrolling; after a jump it would show as a flash */
     body.no-fade, .no-fade .app-title { transition: none; }
 
-    /* The hole: one black disc. It fills the o, then becomes each app's circle */
+    /* The hole: one black disc. It grows in the middle of the screen, then becomes each app's circle */
     .hole {
       position: fixed; left: 0; top: 0; z-index: 0;
       width: 200px; height: 200px; border-radius: 50%;
-      background: radial-gradient(circle closest-side, transparent var(--open, 0%), var(--hole) calc(var(--open, 0%) + 0.5%));
+      background: var(--hole-fill);
       transform-origin: 0 0; transform: scale(0);
       pointer-events: none; will-change: transform;
     }
@@ -142,18 +149,6 @@
     .big-name > span { display: inline-block; transform: translateY(110%); transition: transform 1.3s var(--ease); }
     .loaded .big-name > span { transform: none; }
     .big-name .l { display: inline-block; will-change: opacity, transform; }
-    /* Hover the o and it closes, from its inner edge inward; move away and it opens again */
-    @property --open { syntax: '<percentage>'; inherits: false; initial-value: 62%; }
-    #the-o { position: relative; cursor: default; }
-    .o-fill {
-      position: absolute; z-index: -1; border-radius: 50%; pointer-events: none;
-      --open: 68%;   /* just clear of the o's own counter, so at rest the ring stays hidden behind the letter */
-      background: radial-gradient(circle closest-side, transparent var(--open), currentColor calc(var(--open) + 0.5%));
-      transition: --open 0.7s var(--ease);
-    }
-    #the-o:hover .o-fill { --open: 0%; }
-    /* touch screens have no hover, so the ring stays off */
-    @media (hover: none) { .o-fill { display: none; } }
 
     /* ── Apps: the hole widens to black, then the work appears, centred and still ── */
     /* each app starts a screen early, under what came before, so the circle never waits on an empty page */
@@ -174,26 +169,19 @@
     .clip:active { transform: scale(0.98); }
     .clip:focus-visible { outline: 2px solid var(--stone); outline-offset: 4px; }
     .clip video { display: block; width: auto; }
-    /* Quiet Surface: the app's own line in its serif, and three phones in the app's true light colours.
+    /* Quiet Surface: three phones in the app's true light colours.
        The scene fills the space between the header and the big name */
     .track.qs {
-      --qs-paper: #F5F2EE;
       --title-space: calc(100lvh - 100svh + clamp(20px, 4svh, 40px) + clamp(2.4rem, 6.4vw, 7.4rem) + 28px);
       top: var(--top); bottom: var(--title-space); left: var(--gutter); right: var(--gutter); transform: none;
-      display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: clamp(40px, 5vw, 96px);
+      display: grid; justify-content: center; align-items: center;
     }
-    .qs-line {
-      font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; color: var(--qs-paper);
-      font-size: clamp(1.6rem, 2.1vw, 2.3rem); line-height: 1.05; letter-spacing: -0.01em;
-      max-width: 9em; text-wrap: balance; margin-left: -0.03em;
-    }
-    .qs-line em { font-style: italic; }
     /* three phones: the week being surfaced in front, ideas and what keeps coming up behind it */
     /* never taller than the room between the header and the name, so short laptop screens keep their margins */
     .qs-phones { --ph: min(70svh, 720px, calc(100svh - var(--top) - clamp(20px, 4svh, 40px) - clamp(2.4rem, 6.4vw, 7.4rem) - 64px)); position: relative; isolation: isolate; height: var(--ph); width: calc(var(--ph) * 0.462 * 2.2); }
     .phone {
       --pw: calc(var(--ph) * 0.462);
-      position: absolute; bottom: 0; width: var(--pw); aspect-ratio: 390 / 844; box-sizing: content-box;
+      position: absolute; bottom: 0; width: var(--pw); height: calc(var(--pw) * 1695 / 780); box-sizing: content-box;   /* the captures' own shape; as an aspect-ratio, Safari adds the padding to the screen's height */
       padding: calc(var(--pw) * 0.034); border-radius: calc(var(--pw) * 0.16);
       background: #0b0b0c; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 30px 60px rgba(0, 0, 0, 0.45);
       /* three phones on a ring: --x is the place across it (-1 to 1), --d how far back (0 in front) */
@@ -255,12 +243,23 @@
     .edge { position: fixed; left: 0; right: 0; height: 12px; z-index: 40; background-color: var(--edge, var(--stone)); }
     .edge.top { top: 0; }
     .edge.bottom { bottom: 0; }
+    /* Editions runs under Safari's bars on a touch screen. Safari paints over its bars whenever a pinned (fixed or sticky)
+       element sits at the screen edge, so this panel is held in place by a scroll-linked animation instead of sticky,
+       the strips go, and the art reaches past the visible screen. The script adds bleed-ok where Safari can do it */
+    @keyframes ed-pin { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, var(--pin-d, 0px), 0); } }
+    /* after Work closes the strips stay until it has gone, or Safari holds on to its black */
+    .bleed-ok.menu-closing .edge { opacity: 1 !important; }
+    .bleed-ok #editions .stage { position: relative; overflow: visible; animation: ed-pin linear both; animation-timeline: scroll(root block); animation-range: var(--pin-a, 0px) var(--pin-b, 1px); }
+    .bleed-ok #editions .window { inset: calc(-1 * var(--bleed)) 0; pointer-events: none; }
+    .bleed-ok header { pointer-events: none; }
+    .bleed-ok header :is(a, button) { pointer-events: auto; }
+    .bleed:not(.menu-open, .menu-closing, .to-dark, .to-light) .edge { display: none; }
 
     .app-title {
       /* measured from the visible screen, so a toolbar sliding back in never covers it */
       position: absolute; left: var(--gutter); right: var(--gutter); bottom: calc(100lvh - 100svh + clamp(20px, 4svh, 40px)); z-index: 2;
       display: flex; justify-content: space-between; align-items: flex-end; gap: 24px;
-      color: var(--title, currentColor); transition: color 0.5s; pointer-events: none;
+      color: var(--title, currentColor); transition: color 0.5s, translate 0.4s var(--ease); pointer-events: none;
     }
     /* weight and looseness shared with jenmurse.com's Playground names; the size stays Mer So's */
     .app-title h2 { margin-left: var(--optical); font-size: clamp(2.4rem, 6.4vw, 7.4rem); font-weight: 450; letter-spacing: -0.045em; line-height: 0.95; }
@@ -298,21 +297,20 @@
       .track.qs { --title-space: calc(100lvh - 100svh + clamp(20px, 4svh, 40px) + 130px); }
       .qs-phones .phone { --ph-max: 400px; }
     }
-    /* Quiet Surface on phones and portrait tablets: the line above, the phones under it */
+    /* Quiet Surface on phones and portrait tablets: the phones alone */
     @media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
       .track.qs {
         top: calc(var(--top) + 24px);
-        grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); justify-content: stretch; align-items: start; gap: 40px;
+        grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr); justify-content: stretch; align-items: start;
       }
-      .qs-line { font-size: clamp(1.6rem, 6.6vw, 2.3rem); }
-      /* the phones take whatever height is left under the line */
+      /* the phones take the height between the header and the name */
       .qs-phones { container-type: size; height: 100%; width: 100%; margin: 0; }
       /* sized to fit all three across, centred in the room left */
       .qs-phones .phone { --ph: min(calc(100cqh - 24px), calc(100cqw * 1.12), var(--ph-max, 560px)); bottom: calc((100cqh - var(--ph)) / 2); }
       .phone { --dx: calc(var(--pw) * 0.52); --dy: calc(var(--ph) * -0.07); --sc: 0.84; }
     }
     @media (prefers-reduced-motion: reduce) {
-      body, .app-title { transition: none; }
+      body, .app-title, .big-name, .index ul, .track.studiolo, .qs-phones { transition: none; }
       .big-name > span, .intro-small p { transition: none; transform: none; opacity: 1; }
       .hole, .veil { display: none; }
       .app, .intro, #qs { height: auto; }
@@ -339,6 +337,18 @@
       #editions .app-title { color: var(--ink); }
       /* plain ink while the header is over the art, where the inverted colour would be too faint */
       header.on-art { color: var(--ink); mix-blend-mode: normal; }
+    }
+    /* on a touch screen Safari shows the page under its bars, so each still screen carries its own colour or art past
+       the visible part, and none of the next one shows. Snapping lines up the visible part */
+    @media (prefers-reduced-motion: reduce) and (hover: none) {
+      .intro { padding-bottom: calc(100lvh - 100svh + var(--bleed)); }
+      .app { padding: var(--bleed) 0; scroll-margin-top: calc(-1 * var(--bleed)); background: var(--hole-fill); overflow: hidden; }
+      .about { padding-top: calc(var(--bleed) + 120px); min-height: calc(100lvh + var(--bleed)); scroll-margin-top: calc(-1 * var(--bleed)); }
+      .about footer { bottom: calc(100lvh - 100svh); translate: 0 var(--grow); }
+      #editions .stage, #editions .window { overflow: visible; }
+      .track.ed { inset: calc(-1 * var(--bleed)) 0; }
+      /* the strips come back only around the Work screen, so Safari lets go of its black */
+      :is(.menu-open, .menu-closing) .edge { display: block; }
     }
   </style>
 </head>
@@ -376,7 +386,7 @@
   <main id="top">
     <section class="intro" data-bg="stone" data-fg="ink">
       <div class="intro-stage">
-        <h1 class="big-name" id="big-name" aria-label="Mer So"><span aria-hidden="true"><span class="l">M</span><span class="l">e</span><span class="l">r</span> <span class="l">S</span><span class="l" id="the-o">o<span class="o-fill" aria-hidden="true"></span></span></span></h1>
+        <h1 class="big-name" id="big-name" aria-label="Mer So"><span aria-hidden="true"><span class="l">M</span><span class="l">e</span><span class="l">r</span> <span class="l">S</span><span class="l">o</span></span></h1>
       </div>
     </section>
 
@@ -398,13 +408,12 @@
       <div class="stage">
         <div class="window">
           <div class="track qs">
-            <p class="qs-line">A quiet place to <em>surface</em> what matters.</p>
             <div class="qs-phones" role="img" aria-label="Quiet Surface on iPhone, three screens: the weekly surface, with each part of the week rated, saved ideas, and charts of how each part has gone over the weeks.">
               <div class="phone patterns"><img src="media/qs-patterns.jpg" alt="" width="780" height="1695" loading="lazy" decoding="async"></div>
               <div class="phone ideas"><img src="media/qs-ideas.jpg" alt="" width="780" height="1695" loading="lazy" decoding="async"></div>
               <div class="phone surface"><img src="media/qs-surface.jpg" alt="" width="780" height="1695" loading="lazy" decoding="async">
                 <!-- Slot for a short muted loop from the app preview video: add src="media/qs-loop.mp4" and remove hidden.
-                     Encode it 780x1688 (or the same 390:844 shape), H.264 tagged bt709, so Safari keeps its colours. -->
+                     Encode it 780x1695, the captures' shape (an even height such as 1696 is fine), H.264 tagged bt709, so Safari keeps its colours. -->
                 <video muted loop playsinline preload="none" aria-hidden="true" hidden></video>
               </div>
             </div>
@@ -458,30 +467,12 @@
 
     // Fit the name to the page width
     const name = document.getElementById('big-name');
-    const theO = document.getElementById('the-o');
-    let oGlyph = null; // the o's ink box, relative to its span: centre x, centre y from top, radius
     const fit = () => {
       const avail = document.documentElement.clientWidth - 2 * parseFloat(getComputedStyle(document.querySelector('.intro-stage')).paddingLeft);
       name.style.fontSize = '100px';
       const w = name.firstElementChild.getBoundingClientRect().width;
       const size = Math.floor(100 * avail / w * 1.02);
       name.style.fontSize = size + 'px';
-      // Measure the o itself, so the disc fills exactly the letter
-      const ctx = document.createElement('canvas').getContext('2d');
-      ctx.font = `500 ${size}px Satoshi`;
-      const m = ctx.measureText('o');
-      oGlyph = {
-        cx: (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2,
-        cy: m.fontBoundingBoxAscent - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2,
-        // from the height only: Safari gives the o's whole advance as its width, which makes the ring too big
-        r: (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent) / 2,
-      };
-      // set the hover fill over the o's own ink. Its box is an inline-block sized by the line height,
-      // so find the baseline from half the leading plus the font's ascent
-      const fill = theO.querySelector('.o-fill');
-      const lineH = theO.offsetHeight;
-      const cy = (lineH - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
-      Object.assign(fill.style, { left: (oGlyph.cx - oGlyph.r) + 'px', top: (cy - oGlyph.r) + 'px', width: oGlyph.r * 2 + 'px', height: oGlyph.r * 2 + 'px' });
     };
 
     // Colour blocks: the page takes the colour of whatever is in the middle of the screen
@@ -505,6 +496,8 @@
       lastBlock = cur;
       document.documentElement.style.setProperty('--bg', C[cur.dataset.bg]);
       document.documentElement.style.setProperty('--fg', C[cur.dataset.fg]);
+      // with Reduce Motion the apps are plain black screens, and Safari fades its status bar into the root's colour
+      if (reduced) document.documentElement.style.setProperty('--root', cur.dataset.openFg === 'stone' ? C.ink : C[cur.dataset.bg]);
       setEdge(edgeOverride);
     };
 
@@ -512,11 +505,8 @@
     const hole = document.querySelector('.hole');
     const header = document.querySelector('header');
     const apps = [...document.querySelectorAll('.app')];
-    // open: how much of the disc is still a hole in its middle (0 is solid). It closes from the inner edge inward
-    const OPEN_START = 0.62;   // a little wider than the o's own counter, so it starts hidden under the stroke
-    const placeHole = (cx, cy, r, open = 0) => {
+    const placeHole = (cx, cy, r) => {
       hole.style.transform = `translate3d(${cx - r}px, ${cy - r}px, 0) scale(${r / 100})`;
-      hole.style.setProperty('--open', (open * 100).toFixed(2) + '%');
     };
     // the header items' far corners from the screen's centre, measured once (the header doesn't scroll)
     let headerSpots = null;
@@ -582,6 +572,15 @@
     });
 
     const edges = document.querySelectorAll('.edge');
+    const editions = document.getElementById('editions');
+    const bleeds = !reduced && matchMedia('(hover: none)').matches && CSS.supports('animation-timeline: scroll()');
+    const bleedPx = bleeds ? 120 : 0;   // --bleed
+    body.classList.toggle('bleed-ok', bleeds);
+    const setPin = () => {
+      if (!bleeds) return;
+      const from = editions.offsetTop, dist = editions.offsetHeight - editions.querySelector('.stage').offsetHeight;
+      Object.entries({ '--pin-a': from, '--pin-b': from + dist, '--pin-d': dist }).forEach(([k, v]) => document.documentElement.style.setProperty(k, v + 'px'));
+    };
     const run = () => {
       const w = innerWidth, h = innerHeight;
       const r0 = Math.min(w, h) * 0.21;          // the circle each app starts from
@@ -591,6 +590,7 @@
 
       apps.forEach((a) => {
         const rect = a.getBoundingClientRect();
+        const bleed = a === editions ? bleedPx : 0;
         const isPinned = rect.top <= 0 && rect.bottom >= h;
         // timed in screen-heights, so the circle is as quick whatever the section's length
         const y = -rect.top / h;
@@ -601,11 +601,12 @@
         const lift = easeIO(clamp((y - 0.35) / 0.25)) * (1 - easeIO(clamp((y - (end - 0.5)) / 0.2)));
         const titleEl = a.querySelector('.app-title');
         const sink = close;
-        if (titleEl._drop == null) titleEl._drop = titleEl.offsetHeight + parseFloat(getComputedStyle(titleEl).bottom) + 8;
+        if (titleEl._drop == null) titleEl._drop = titleEl.offsetHeight + parseFloat(getComputedStyle(titleEl).bottom) + 8 + bleed;
         titleEl.style.transform = `translate3d(0, ${sink * titleEl._drop}px, 0)`;
+        if (bleed) titleEl.style.visibility = close >= 1 ? 'hidden' : '';   // nothing clips it here once it has sunk
         const win = a.querySelector('.window');
-        const radius = isPinned ? lerp(lerp(r0, r1, open), r0, close) : 0;
-        win.style.clipPath = `circle(${radius}px at 50% ${h / 2}px)`;   // centred on the visible screen, like the disc
+        const radius = isPinned ? lerp(lerp(r0, r1 + bleed, open), r0, close) : 0;
+        win.style.clipPath = `circle(${radius}px at 50% ${h / 2 + bleed}px)`;   // centred on the visible screen, like the disc
         a.querySelector('.veil').style.opacity = String(1 - lift);
         a.querySelector('.track').inert = lift < 0.5;   // only clickable and focusable once you can see them
         if (a.id === 'qs') qsScroll(y, isPinned);
@@ -621,8 +622,11 @@
         const on = !onArt && Math.hypot(s.x - w / 2, s.y - h / 2) < pinnedRadius;
         if (on !== s.on) { s.on = on; s.el.style.color = on ? C.stone : ''; }
       });
-      setEdge(pinnedRadius >= h / 2 - 6 ? C.ink : null);
-      edges.forEach((e) => { e.style.opacity = pinned && pinned.id === 'editions' && pinnedLift > 0 ? 0 : 1; });   // black once the circle reaches the edges' middle
+      // black once the circle reaches the edges' middle
+      const full = pinnedRadius >= h / 2 - 6, onEd = pinned === editions;
+      setEdge(full ? C.ink : null);
+      edges.forEach((e) => { e.style.opacity = onEd && pinnedLift > 0 ? 0 : 1; });
+      body.classList.toggle('bleed', bleeds && full && onEd);
       // the name fades letter by letter in the first quarter-screen of scrolling
       const p = clamp(scrollY / (h * 0.25));
       nameLetters.forEach((el, i) => {
@@ -630,7 +634,7 @@
         el.style.opacity = String(1 - t);
         el.style.transform = `translate3d(0, ${-t * 24}px, 0)`;
       });
-      if (pinned || !oGlyph) { hole.style.transform = 'scale(0)'; return; }
+      if (pinned) { hole.style.transform = 'scale(0)'; return; }
 
       const first = apps[0], last = apps[apps.length - 1];
       const firstTop = first.offsetTop, lastEnd = last.offsetTop + last.offsetHeight - h;
@@ -815,7 +819,11 @@
     const links = [...index.querySelectorAll('a')];
     index.style.setProperty('--count', links.length);
     let byKeys = false;
+    let closing = 0;
     const setMenu = (on, focusBack = true) => {
+      clearTimeout(closing);
+      body.classList.toggle('menu-closing', !on);
+      if (!on) closing = setTimeout(() => body.classList.remove('menu-closing'), 650);
       body.classList.toggle('menu-open', on);
       workBtn.setAttribute('aria-expanded', on);
       mainEl.inert = on;
@@ -839,7 +847,7 @@
     const goTo = (id) => {
       const t = document.querySelector(id);
       // land with the circle open and the work showing
-      scrollTo({ top: t.offsetTop + (t.classList.contains('app') && !reduced ? innerHeight * 0.7 : 0), behavior: 'instant' });
+      scrollTo({ top: t.offsetTop + (reduced ? -parseFloat(getComputedStyle(t).scrollMarginTop) : t.classList.contains('app') ? innerHeight * 0.7 : 0), behavior: 'instant' });
       t.tabIndex = -1; t.style.outline = 'none'; t.focus({ preventScroll: true });
     };
     // the page behind is already filled there, so the index just fades away onto it
@@ -882,10 +890,17 @@
     addEventListener('scroll', onScroll, { passive: true });
     // re-place the disc once the name has finished rising in
     name.addEventListener('transitionend', onScroll);
+    // how far the address bar has shrunk: the visible height against the height everything is laid out for
+    const introStage = document.querySelector('.intro-stage'), stage = document.querySelector('.stage');
+    const setGrow = () => {
+      const grow = Math.min(Math.max(0, innerHeight - introStage.offsetHeight), Math.max(0, stage.offsetHeight - introStage.offsetHeight));
+      document.documentElement.style.setProperty('--grow', grow + 'px');
+    };
     let lastW = innerWidth;
     addEventListener('resize', () => {
       document.querySelectorAll('.app-title').forEach((t) => { t._drop = null; });
       headerSpots = null;
+      setGrow(); setPin();
       if (innerWidth !== lastW) { lastW = innerWidth; fit(); }
       onScroll();
     });
@@ -904,7 +919,7 @@
     // measure the o again once Satoshi itself is ready to measure with
     document.fonts.load('500 100px Satoshi').then(() => { fit(); onScroll(); });
     addEventListener('load', onScroll);
-    fit(); onScroll();
+    fit(); setGrow(); setPin(); onScroll();
   </script>
 </body>
 </html>
