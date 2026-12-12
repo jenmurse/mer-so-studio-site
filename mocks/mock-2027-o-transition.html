@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mock: the O in Mer So becomes the circle</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="The independent design studio of Jen Murse, creating thoughtful products for everyday life.">
+  <meta property="og:title" content="Mer So Studio">
+  <meta property="og:description" content="The independent design studio of Jen Murse, creating thoughtful products for everyday life.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://mersostudio.com">
+  <meta property="og:image" content="https://mersostudio.com/OG_image_mer-so-2026.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mer So, set large on stone, with Mer So Studio and San Francisco in small type above.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mersostudio.com/OG_image_mer-so-2026.png">
+  <link rel="icon" type="image/svg+xml" href="../media/favicon-dot.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --stone: #f4f4f2;
+      --ink: #121211;
+      --blue: #2961F6;
+      --hole: #121211;   /* the same black as the ink, so Safari's bars never show two blacks */
+      /* black painted as an image: Safari tints its bars from pinned panels' background colour, and would read these as a black page */
+      --hole-fill: linear-gradient(var(--hole), var(--hole));
+      --bg: var(--stone);
+      --fg: var(--ink);
+      --font-sans: 'Satoshi', sans-serif;
+      --font-mono: 'DM Mono', monospace;
+      --gutter: clamp(16px, 2.6vw, 40px);
+      --top: calc(var(--gutter) * 2 + 1.4rem);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      /* Large Satoshi sits a little in from its box; pull it back to the gutter */
+      --optical: -0.06em;
+      /* how much taller the screen is once a phone browser's address bar shrinks; set by the script, 0 everywhere else */
+      --grow: 0px;
+      --bleed: 120px;   /* how far a section's colour or art reaches past the visible screen, under Safari's bars */
+    }
+    /* everything is laid out for the big address bar; when it shrinks, the type follows the foot of the screen
+       and the work stays centred, so the spacing is the same either way */
+    .big-name, .app-title, .index ul { translate: 0 var(--grow); }
+    .track.studiolo, .qs-phones { translate: 0 calc(var(--grow) / 2); }
+    .big-name, .index ul, .track.studiolo, .qs-phones { transition: translate 0.4s var(--ease); }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    /* the page colour lives on the root, so Safari's toolbar area and the end of the page match it */
+    /* no fade here: Safari tints its toolbar from this colour and can keep a value caught mid-fade. The body does the fading */
+    html { background: var(--root, var(--bg)); }
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+      transition: background-color 0.9s var(--ease), color 0.9s var(--ease);
+    }
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+    /* small mono links get an invisible tap area of at least 44px; nothing around them moves */
+    header a, .side a, footer a, .lb-close { position: relative; }
+    header a::after, .side a::after, footer a::after, .lb-close::after { content: ''; position: absolute; inset: -15px -8px; }
+    img, video { display: block; }
+    .mono { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; }
+    .small { font-size: clamp(0.95rem, 1.15vw, 1.1rem); line-height: 1.4; font-weight: 400; letter-spacing: -0.005em; }
+
+    /* ── Header: the name on the left, Work and About on the right ── */
+    header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 30;
+      display: grid; grid-template-columns: 1fr auto; align-items: baseline;
+      padding: var(--gutter);
+    }
+    header nav { display: block; position: relative; }
+    .nav-links { display: flex; align-items: baseline; gap: 24px; transition: opacity 0.2s, visibility 0s; }
+    header button { all: unset; box-sizing: border-box; position: relative; cursor: pointer; }
+    header button::after { content: ''; position: absolute; inset: -15px -8px; }
+    header button:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+    @media (hover: hover) { header button:hover { opacity: 0.6; } }
+    @media (hover: hover) and (pointer: fine) { header button { cursor: none; } }
+    header > * { transition: color 0.3s; }
+    .menu-open header > * { color: var(--stone) !important; }
+    .menu-open .edge { background-color: var(--ink); opacity: 1 !important; transition: background-color 0s 0.15s; }   /* once the circle has reached them */
+    /* while the projects are open, an X stands in for Work and About */
+    .menu-open .nav-links { opacity: 0; visibility: hidden; }
+    header .close-btn { position: absolute; right: 0; top: 50%; width: 16px; height: 16px; margin-top: -8px; opacity: 0; visibility: hidden; transform: rotate(-45deg); transition: opacity 0.2s, transform 0.45s var(--ease), visibility 0s 0.2s; }
+    header .close-btn::after { inset: -14px; }
+    .close-btn svg { display: block; width: 100%; height: 100%; }
+    .menu-open header .close-btn { opacity: 1; visibility: visible; transform: none; transition: opacity 0.25s 0.1s, transform 0.45s var(--ease), visibility 0s; }
+    @media (hover: hover) { .menu-open header .close-btn:hover { opacity: 0.6; } }
+
+    /* ── Work: the black circle opens over the page, with every project in the panels' big type, name over label ── */
+    .index {
+      position: fixed; inset: 0; z-index: 25; overflow-y: auto; overscroll-behavior: contain;
+      background: var(--hole-fill); color: var(--stone);
+      clip-path: circle(0 at 50% 50svh); visibility: hidden; transition: clip-path 0.55s var(--ease), visibility 0s 0.55s;
+    }
+    .menu-open .index { clip-path: circle(150vmax at 50% 50svh); visibility: visible; transition: clip-path 1s var(--ease), visibility 0s; }
+    .index.instant { transition: opacity 0.35s, visibility 0s 0.35s; clip-path: none; opacity: 0; }
+    .index ul { list-style: none; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; padding: calc(var(--top) + 24px) var(--gutter) clamp(20px, 4svh, 40px); }
+    .index a { display: block; padding: 14px 0; transition: opacity 0.25s; }
+    .index li:last-child a { padding-bottom: 0; }
+    .index a:focus-visible { outline-offset: 2px; }
+    .index .n { display: block; margin-left: var(--optical); font-size: min(clamp(2.4rem, 6.4vw, 7.4rem), calc((100svh - 160px) / var(--count) / 1.7)); font-weight: 450; letter-spacing: -0.045em; line-height: 1.02; }
+    .index .mono { display: block; margin-top: 8px; }
+    @media (hover: hover) { .index ul:has(a:hover) a:not(:hover) { opacity: 0.4; } }
+
+    /* About and the name: the circle opens in the colour of where you are going, the page moves under it, and it fades away */
+    .cover { position: fixed; inset: 0; z-index: 25; background: var(--fill); clip-path: circle(0 at 50% 50svh); visibility: hidden; pointer-events: none; }
+    .cover.on { clip-path: circle(72vmax at 50% 50svh); visibility: visible; transition: clip-path 0.6s var(--ease); }
+    .cover.off { opacity: 0; transition: opacity 0.35s; }
+    .to-dark, .to-light { --fill: linear-gradient(var(--to), var(--to)); }
+    .to-dark { --to: var(--ink); --on-to: var(--stone); }
+    .to-light { --to: var(--stone); --on-to: var(--ink); }
+    :is(.to-dark, .to-light) header > * { color: var(--on-to) !important; }
+    :is(.to-dark, .to-light) .edge { background-color: var(--to); opacity: 1 !important; transition: background-color 0s 0.2s; }
+    /* the page's slow colour fade is for scrolling; after a jump it would show as a flash */
+    body.no-fade, .no-fade .app-title { transition: none; }
+
+    /* The hole: one black disc. It grows in the middle of the screen, then becomes each app's circle */
+    .hole {
+      position: fixed; left: 0; top: 0; z-index: 0;
+      width: 200px; height: 200px; border-radius: 50%;
+      background: var(--hole-fill);
+      transform-origin: 0 0; transform: scale(0);
+      pointer-events: none; will-change: transform;
+    }
+    main { position: relative; z-index: 1; }
+    /* MOCK: the o drawn from Satoshi's own outline, so it can fill, move and round off without a swap */
+    .the-o { position: fixed; left: 0; top: 0; z-index: 2; width: 100%; height: 100lvh; pointer-events: none; overflow: visible; visibility: hidden; }
+    .the-o path { fill: var(--ink); fill-rule: evenodd; }
+    .moving .the-o { visibility: visible; }
+    .moving .big-name { clip-path: none; }
+    .moving .big-name .l:last-child { visibility: hidden; }
+    .big-name { translate: none; }
+    .big-name .l { transform-origin: 0 0; }
+    #studiolo { margin-top: calc(-100vh - var(--stay, 0) * 1vh); }
+    .pushing .big-name { clip-path: none; }
+    .pushing .big-name .l:last-child { visibility: hidden; }
+
+    /* ── Intro: small type in its places, the name at the foot ── */
+    .intro { height: calc(100vh + var(--go, 100) * 1vh + var(--stay, 0) * 1vh); position: relative; }   /* MOCK: a full screen of scroll for the o's journey */
+    .intro-stage {
+      position: sticky; top: 0; height: 100svh;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: var(--top) var(--gutter) clamp(24px, 4vh, 48px);
+    }
+    .intro-small { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--gutter); }
+    .intro-small .who { max-width: 24em; }
+    .intro-small .where { display: flex; flex-direction: column; gap: 0.2em; }
+    .intro-small p { opacity: 0; transition: opacity 1s 0.7s; }
+    .loaded .intro-small p { opacity: 1; }
+    .big-name {
+      margin-left: var(--optical);
+      font-weight: 500; letter-spacing: -0.05em; line-height: 0.8; white-space: nowrap;
+      clip-path: inset(-40% -20% 0 -20%); padding-bottom: 0.03em;
+    }
+    .big-name > span { display: inline-block; transform: translateY(110%); transition: transform 1.3s var(--ease); }
+    .loaded .big-name > span { transform: none; }
+    .big-name .l { display: inline-block; will-change: opacity, transform; }
+
+    /* ── Apps: the hole widens to black, then the work appears, centred and still ── */
+    /* each app starts a screen early, under what came before, so the circle never waits on an empty page */
+    .app { height: 310vh; margin-top: -100vh; position: relative; scroll-margin-top: -60vh; }
+    /* as tall as the largest viewport, so the black reaches under a floating toolbar */
+    .stage { position: sticky; top: 0; height: 100lvh; overflow: hidden; pointer-events: none; }
+    .window { position: absolute; inset: 0; background: var(--hole-fill); pointer-events: auto; clip-path: circle(0 at 50% 50%); will-change: clip-path; overflow: hidden; }
+    .track {
+      position: absolute; top: 50svh; left: 50%; transform: translate(-50%, -50%);
+      display: flex; align-items: center; gap: clamp(14px, 2vw, 32px);
+    }
+    /* Studiolo shows one clip at a time, large; each plays through, then hands over to the next */
+    .track.studiolo { display: block; width: min(calc(64svh * 1.6), calc(100vw - 2 * var(--gutter))); aspect-ratio: 16 / 10; }
+    .track.studiolo .clip { position: absolute; inset: 0; opacity: 0; transition: opacity 0.7s var(--ease), transform 150ms var(--ease); pointer-events: none; }
+    .track.studiolo .clip.on { opacity: 1; pointer-events: auto; }
+    .track.studiolo video { width: 100%; height: 100%; object-fit: contain; }
+    .clip { all: unset; display: block; cursor: pointer; transition: opacity 0.3s, transform 150ms var(--ease); }
+    .clip:active { transform: scale(0.98); }
+    .clip:focus-visible { outline: 2px solid var(--stone); outline-offset: 4px; }
+    .clip video { display: block; width: auto; }
+    /* Quiet Surface: three phones in the app's true light colours.
+       The scene fills the space between the header and the big name */
+    .track.qs {
+      --title-space: calc(100lvh - 100svh + clamp(20px, 4svh, 40px) + clamp(2.4rem, 6.4vw, 7.4rem) + 28px);
+      top: var(--top); bottom: var(--title-space); left: var(--gutter); right: var(--gutter); transform: none;
+      display: grid; justify-content: center; align-items: center;
+    }
+    /* three phones: the week being surfaced in front, ideas and what keeps coming up behind it */
+    /* never taller than the room between the header and the name, so short laptop screens keep their margins */
+    .qs-phones { --ph: min(70svh, 720px, calc(100svh - var(--top) - clamp(20px, 4svh, 40px) - clamp(2.4rem, 6.4vw, 7.4rem) - 64px)); position: relative; isolation: isolate; height: var(--ph); width: calc(var(--ph) * 0.462 * 2.2); }
+    .phone {
+      --pw: calc(var(--ph) * 0.462);
+      position: absolute; bottom: 0; width: var(--pw); height: calc(var(--pw) * 1695 / 780); box-sizing: content-box;   /* the captures' own shape; as an aspect-ratio, Safari adds the padding to the screen's height */
+      padding: calc(var(--pw) * 0.034); border-radius: calc(var(--pw) * 0.16);
+      background: #0b0b0c; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 30px 60px rgba(0, 0, 0, 0.45);
+      /* three phones on a ring: --x is the place across it (-1 to 1), --d how far back (0 in front) */
+      left: calc(50% - var(--pw) * 0.534); transform-origin: 50% 100%;
+      --dx: calc(var(--pw) * 0.64); --dy: calc(var(--ph) * -0.08); --sc: 0.86;
+      transform: translate(calc(var(--dx) * var(--x, 0)), calc(var(--pw) * 0.034 + var(--dy) * var(--d, 0))) scale(calc(1 - (1 - var(--sc)) * var(--d, 0)));
+    }
+    .phone img, .phone video { width: 100%; height: 100%; object-fit: cover; border-radius: calc(var(--pw) * 0.126); }
+    /* an optional muted loop plays over the still once it has a source */
+    .phone video { position: absolute; inset: calc(var(--pw) * 0.034); width: calc(100% - var(--pw) * 0.068); height: calc(100% - var(--pw) * 0.068); }
+    /* Weekly surface starts in front; scrolling on brings Ideas, then Patterns (main script) */
+    .phone.surface { z-index: 3; }
+    .phone.ideas { --x: 1; --d: 1; z-index: 2; }
+    .phone.patterns { --x: -1; --d: 1; z-index: 1; }
+    /* on touch screens a sideways swipe or a tap turns them too; vertical scrolling still passes through */
+    .qs-phones { touch-action: pan-y; }
+    #qs { height: 430vh; }
+
+    /* ── Editions: one artwork at a time fills the screen, with the type in ink on it ── */
+    .track.ed { inset: 0; transform: none; display: block; }
+    .track.ed video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+    /* the next one fades in over the last, so the black behind never shows through */
+    .track.ed video.last { opacity: 1; }
+    .track.ed video.on { opacity: 1; z-index: 1; transition: opacity 1.8s ease; }
+
+    /* A clip, larger: grows out of where it sits, and goes back */
+    .lightbox { position: fixed; inset: 0; z-index: 50; }
+    .lightbox[hidden] { display: none; }
+    .lb-backdrop { position: absolute; inset: 0; background: var(--hole-fill); opacity: 0; transition: opacity 0.5s var(--ease); }
+    .lightbox.open .lb-backdrop { opacity: 1; }
+    .lb-video { position: absolute; transform-origin: 0 0; transition: transform 0.6s var(--ease); cursor: pointer; }
+    .lb-close { position: absolute; top: var(--gutter); right: var(--gutter); background: none; border: 0; color: var(--stone); cursor: pointer; opacity: 0; transition: opacity 0.3s; }
+    .lightbox.open .lb-close { opacity: 1; }
+    /* closing is quicker than opening: you are done with it */
+    .lightbox.closing .lb-video { transition-duration: 0.35s; }
+    .lightbox.closing .lb-backdrop { transition-duration: 0.3s; }
+    .lightbox.closing .lb-close { transition-duration: 0.15s; }
+    .lb-close:focus-visible { outline: 2px solid var(--stone); outline-offset: 4px; }
+
+    /* The cursor is the studio's circle: a small dot that opens up over things you can open */
+    .cursor { display: none; }
+    @media (hover: hover) and (pointer: fine) {
+      html, a, button, .clip, .lb-video { cursor: none; }
+      .cursor {
+        display: flex; align-items: center; justify-content: center;
+        position: fixed; left: var(--cx, -100px); top: var(--cy, -100px); z-index: 60; pointer-events: none;
+        width: 88px; height: 88px; margin: -44px 0 0 -44px; border-radius: 50%;
+        background: #fff; mix-blend-mode: difference; color: #000;
+        transform: scale(0.12);
+        transition: transform 0.45s var(--ease), opacity 0.3s;
+      }
+      .cursor span { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0; transition: opacity 0.2s; }
+      .cursor.link { transform: scale(0.42); }
+      .cursor.open { transform: scale(1); }
+      .cursor.open span { opacity: 1; transition-delay: 0.12s; }
+    }
+    .veil { position: absolute; inset: 0; background: var(--hole-fill); pointer-events: none; }
+    /* Safari tints its bars from pinned elements at the screen edges, so these hairlines tell it the colour on screen */
+    .edge { position: fixed; left: 0; right: 0; height: 12px; z-index: 40; background-color: var(--edge, var(--stone)); }
+    .edge.top { top: 0; }
+    .edge.bottom { bottom: 0; }
+    /* Editions runs under Safari's bars on a touch screen. Safari paints over its bars whenever a pinned (fixed or sticky)
+       element sits at the screen edge, so this panel is held in place by a scroll-linked animation instead of sticky,
+       the strips go, and the art reaches past the visible screen. The script adds bleed-ok where Safari can do it */
+    @keyframes ed-pin { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, var(--pin-d, 0px), 0); } }
+    /* after Work closes the strips stay until it has gone, or Safari holds on to its black */
+    .bleed-ok.menu-closing .edge { opacity: 1 !important; }
+    .bleed-ok #editions .stage { position: relative; overflow: visible; animation: ed-pin linear both; animation-timeline: scroll(root block); animation-range: var(--pin-a, 0px) var(--pin-b, 1px); }
+    .bleed-ok #editions .window { inset: calc(-1 * var(--bleed)) 0; pointer-events: none; }
+    .bleed-ok header { pointer-events: none; }
+    .bleed-ok header :is(a, button) { pointer-events: auto; }
+    .bleed:not(.menu-open, .menu-closing, .to-dark, .to-light) .edge { display: none; }
+
+    .app-title {
+      /* measured from the visible screen, so a toolbar sliding back in never covers it */
+      position: absolute; left: var(--gutter); right: var(--gutter); bottom: calc(100lvh - 100svh + clamp(20px, 4svh, 40px)); z-index: 2;
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 24px;
+      color: var(--title, currentColor); transition: color 0.5s, translate 0.4s var(--ease); pointer-events: none;
+    }
+    /* weight and looseness shared with jenmurse.com's Playground names; the size stays Mer So's */
+    .app-title h2 { margin-left: var(--optical); font-size: clamp(2.4rem, 6.4vw, 7.4rem); font-weight: 450; letter-spacing: -0.045em; line-height: 0.95; }
+    .side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; text-align: right; line-height: 1.5; }
+    .side a { pointer-events: auto; border-bottom: 1px solid currentColor; }
+
+    /* ── About, with the footer at its foot ── */
+    .about {
+      min-height: 100svh; position: relative;
+      display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-content: center;
+      padding: 120px var(--gutter);
+    }
+    .about .label { grid-column: 1 / span 3; padding-top: 0.5em; }
+    .about .body { grid-column: 4 / span 7; display: flex; flex-direction: column; gap: 1.1em; }
+    .about .body p { font-size: clamp(1.15rem, 1.75vw, 1.7rem); line-height: 1.3; letter-spacing: -0.02em; font-weight: 400; max-width: 34em; text-wrap: pretty; }
+    .about .body a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.12em; }
+    footer {
+      position: absolute; left: 0; right: 0; bottom: 0;
+      display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+      padding: var(--gutter);
+    }
+    /* hover dims only where there is a real pointer; on a phone a tapped link would stay dimmed */
+    @media (hover: hover) { header a:hover, .side a:hover, footer a:hover { opacity: 0.6; } }
+
+    @media (max-width: 760px) {
+      .nav-links { gap: 20px; }
+      .index a { padding: 12px 0; }
+      .index .n { font-size: min(13vw, calc((100svh - 160px) / var(--count) / 1.9)); }
+      .index .mono { margin-top: 6px; }
+      .intro-small { grid-template-columns: 1fr; row-gap: 14px; }
+      .about { grid-template-columns: 1fr; row-gap: 20px; }
+      .about .label, .about .body { grid-column: 1; }
+      .app-title { flex-direction: column; align-items: flex-start; }
+      .side { align-items: flex-start; text-align: left; }
+      .track.qs { --title-space: calc(100lvh - 100svh + clamp(20px, 4svh, 40px) + 130px); }
+      .qs-phones .phone { --ph-max: 400px; }
+    }
+    /* Quiet Surface on phones and portrait tablets: the phones alone */
+    @media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
+      .track.qs {
+        top: calc(var(--top) + 24px);
+        grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr); justify-content: stretch; align-items: start;
+      }
+      /* the phones take the height between the header and the name */
+      .qs-phones { container-type: size; height: 100%; width: 100%; margin: 0; }
+      /* sized to fit all three across, centred in the room left */
+      .qs-phones .phone { --ph: min(calc(100cqh - 24px), calc(100cqw * 1.12), var(--ph-max, 560px)); bottom: calc((100cqh - var(--ph)) / 2); }
+      .phone { --dx: calc(var(--pw) * 0.52); --dy: calc(var(--ph) * -0.07); --sc: 0.84; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      body, .app-title, .big-name, .index ul, .track.studiolo, .qs-phones { transition: none; }
+      .big-name > span, .intro-small p { transition: none; transform: none; opacity: 1; }
+      .hole, .veil { display: none; }
+      .app, .intro, #qs { height: auto; }
+      .app { margin-top: 0; scroll-margin-top: 0; }
+      .intro-stage { position: relative; }
+      .stage { position: relative; }
+      .window { position: relative; clip-path: none; height: 100%; overflow-x: auto; }
+      .track { position: relative; top: auto; left: auto; transform: none; height: 100%; padding: 0 var(--gutter); }
+      /* the scripted colour changes don't run here, so set type that reads on both stone and black */
+      .app-title { color: var(--stone); }
+      header { color: #fff; mix-blend-mode: difference; }
+      .edge { display: none; }
+      /* every section is one still screen here, so scrolling settles on each in turn */
+      html { scroll-snap-type: y mandatory; }
+      .intro, .app, .about { scroll-snap-align: start; }
+      /* About carries its own black, so the page colour never shows through as it arrives */
+      .about { background: var(--ink); color: var(--stone); }
+      .track.studiolo { margin-inline: auto; }
+      .track.qs { position: absolute; height: auto; padding: 0; }
+      .lb-backdrop, .lb-video, .lb-close, .index, .menu-open .index, .nav-links, header .close-btn, .menu-open header .close-btn { transition: none; }
+      header .close-btn { transform: none; }
+      .track.ed { position: absolute; height: auto; padding: 0; }
+      .track.ed video.on { transition: none; }
+      #editions .app-title { color: var(--ink); }
+      /* plain ink while the header is over the art, where the inverted colour would be too faint */
+      header.on-art { color: var(--ink); mix-blend-mode: normal; }
+    }
+    /* on a touch screen Safari shows the page under its bars, so each still screen carries its own colour or art past
+       the visible part, and none of the next one shows. Snapping lines up the visible part */
+    @media (prefers-reduced-motion: reduce) and (hover: none) {
+      .intro { padding-bottom: calc(100lvh - 100svh + var(--bleed)); }
+      .app { padding: var(--bleed) 0; scroll-margin-top: calc(-1 * var(--bleed)); background: var(--hole-fill); overflow: hidden; }
+      .about { padding-top: calc(var(--bleed) + 120px); min-height: calc(100lvh + var(--bleed)); scroll-margin-top: calc(-1 * var(--bleed)); }
+      .about footer { bottom: calc(100lvh - 100svh); translate: 0 var(--grow); }
+      #editions .stage, #editions .window { overflow: visible; }
+      .track.ed { inset: calc(-1 * var(--bleed)) 0; }
+      /* the strips come back only around the Work screen, so Safari lets go of its black */
+      :is(.menu-open, .menu-closing) .edge { display: block; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="edge top" aria-hidden="true"></div>
+  <div class="edge bottom" aria-hidden="true"></div>
+  <header class="mono">
+    <a href="#top" aria-label="Mer So Studio, top of page">Mer So Studio</a>
+    <nav aria-label="Sections">
+      <div class="nav-links"><button class="work-btn" type="button" aria-expanded="false" aria-controls="index">Work</button><a href="#about">About</a></div>
+      <button class="close-btn" type="button" aria-label="Close"><svg viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M1 1l11 11M12 1L1 12"/></svg></button>
+    </nav>
+  </header>
+
+  <!-- What "Work" opens. A new project is one more line here, plus its own section below -->
+  <div class="index" id="index" role="group" aria-label="Work">
+    <ul>
+      <li><a href="#studiolo"><span class="n">Studiolo</span><span class="mono">Visual library and moodboard app</span></a></li>
+      <li><a href="#qs"><span class="n">Quiet Surface</span><span class="mono">Weekly reflection app</span></a></li>
+      <li><a href="#editions"><span class="n">Editions</span><span class="mono">Riso prints and paper goods</span></a></li>
+    </ul>
+  </div>
+
+  <div class="cover" aria-hidden="true"></div>
+  <div class="hole" aria-hidden="true"></div>
+  <div class="cursor" aria-hidden="true"><span>View</span></div>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Clip, larger" hidden>
+    <div class="lb-backdrop"></div>
+    <video class="lb-video" muted loop playsinline></video>
+    <button class="lb-close mono" type="button">Close</button>
+  </div>
+
+  <svg class="the-o" aria-hidden="true"><path/></svg>
+  <main id="top">
+    <section class="intro" data-bg="stone" data-fg="ink">
+      <div class="intro-stage">
+        <h1 class="big-name" id="big-name" aria-label="Mer So"><span aria-hidden="true"><span class="l">M</span><span class="l">e</span><span class="l">r</span> <span class="l">S</span><span class="l">o</span></span></h1>
+      </div>
+    </section>
+
+    <section class="app" id="studiolo" data-bg="stone" data-fg="ink" data-open-fg="stone" aria-labelledby="st-h">
+      <div class="stage">
+        <div class="window">
+          <div class="track studiolo" role="group" data-sequence aria-label="Studiolo: the library of saved images fills, one is picked out, and it lands on a canvas.">
+            <button class="clip" type="button" aria-label="View larger: Studiolo, from the library to a canvas"><video src="../media/library-fill.mp4" poster="../media/library-fill-poster.jpg" muted loop playsinline preload="metadata"></video></button>
+          </div>
+          <div class="veil"></div>
+        </div>
+        <div class="app-title"><h2 id="st-h">Studiolo</h2>
+          <div class="side mono"><span>Visual library and moodboard app</span><a href="https://www.withstudiolo.com" target="_blank" rel="noopener">withstudiolo.com →</a></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="app" id="qs" data-bg="stone" data-fg="ink" data-open-fg="stone" aria-labelledby="qs-h">
+      <div class="stage">
+        <div class="window">
+          <div class="track qs">
+            <div class="qs-phones" role="img" aria-label="Quiet Surface on iPhone, three screens: the weekly surface, with each part of the week rated, saved ideas, and charts of how each part has gone over the weeks.">
+              <div class="phone patterns"><img src="../media/qs-patterns.jpg" alt="" width="780" height="1695" loading="lazy" decoding="async"></div>
+              <div class="phone ideas"><img src="../media/qs-ideas.jpg" alt="" width="780" height="1695" loading="lazy" decoding="async"></div>
+              <div class="phone surface"><img src="../media/qs-surface.jpg" alt="" width="780" height="1695" loading="lazy" decoding="async">
+                <!-- Slot for a short muted loop from the app preview video: add src="../media/qs-loop.mp4" and remove hidden.
+                     Encode it 780x1695, the captures' shape (an even height such as 1696 is fine), H.264 tagged bt709, so Safari keeps its colours. -->
+                <video muted loop playsinline preload="none" aria-hidden="true" hidden></video>
+              </div>
+            </div>
+          </div>
+          <div class="veil"></div>
+        </div>
+        <div class="app-title"><h2 id="qs-h">Quiet Surface</h2>
+          <div class="side mono"><span>Weekly reflection app</span><a href="https://quietsurface.app" target="_blank" rel="noopener">quietsurface.app →</a></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="app" id="editions" data-bg="stone" data-fg="ink" data-open-fg="ink" aria-labelledby="ed-h">
+      <div class="stage">
+        <div class="window">
+          <div class="track ed" role="img" aria-label="Riso artworks in soft gradients of pink, blue and green, one at a time.">
+            <video src="../media/ed-marble.mp4" poster="../media/ed-marble.jpg" muted loop playsinline preload="none"></video>
+            <video src="../media/ed-arch.mp4" poster="../media/ed-arch.jpg" muted loop playsinline preload="none"></video>
+            <video src="../media/ed-wave.mp4" poster="../media/ed-wave.jpg" muted loop playsinline preload="none"></video>
+          </div>
+          <div class="veil"></div>
+        </div>
+        <div class="app-title"><h2 id="ed-h">Editions</h2>
+          <div class="side mono"><span>Riso prints and paper goods</span><span>Coming early 2027</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="about" id="about" data-bg="ink" data-fg="stone" aria-labelledby="about-h">
+      <h2 class="label mono" id="about-h">About</h2>
+      <div class="body">
+        <p>Mer So is the independent design studio of <a href="https://jenmurse.com" target="_blank" rel="noopener">Jen Murse</a>, creating thoughtful products for everyday life, drawing on more than 20 years of experience designing across digital and physical mediums.</p>
+        <p>The work begins with small moments that deserve more attention, such as a few quiet minutes of reflection at the end of the week or the pile of inspiration saved for later and never touched. Each project sets out to make the everyday worth noticing, whether on a screen, on paper, or in something you can hold.</p>
+      </div>
+      <footer class="mono">
+        <span>© 2026 · Mer So Studio, LLC</span>
+        <a href="mailto:hello@mersostudio.com">Contact</a>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    scrollTo(0, 0);
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const C = { stone: '#f4f4f2', ink: '#121211', blue: '#2961F6' };
+    const body = document.body;
+    const clamp = (v) => Math.min(1, Math.max(0, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const easeIO = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+    // Fit the name to the page width
+    const name = document.getElementById('big-name');
+    const fit = () => {
+      const avail = document.documentElement.clientWidth - 2 * parseFloat(getComputedStyle(document.querySelector('.intro-stage')).paddingLeft);
+      name.style.fontSize = '100px';
+      const w = name.firstElementChild.getBoundingClientRect().width;
+      const size = Math.floor(100 * avail / w * 1.02);
+      name.style.fontSize = size + 'px';
+    };
+
+    // Colour blocks: the page takes the colour of whatever is in the middle of the screen
+    const blocks = [...document.querySelectorAll('[data-bg]')];
+    // the colour Safari's bars should take: black while a circle fills the screen, otherwise the page's colour
+    let edgeOverride = null, edgeNow = null;
+    const setEdge = (override) => {
+      edgeOverride = override;
+      const c = override || (lastBlock ? C[lastBlock.dataset.bg] : C.stone);
+      if (c !== edgeNow) { edgeNow = c; document.documentElement.style.setProperty('--edge', c); }
+    };
+    let lastBlock = null;
+    const setColours = () => {
+      const mid = innerHeight * 0.5;
+      const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
+      const cur = atEnd ? blocks[blocks.length - 1] : (blocks.find((b) => {
+        const r = b.getBoundingClientRect();
+        return r.top <= mid && r.bottom > mid;
+      }) || blocks[0]);
+      if (cur === lastBlock) return;
+      lastBlock = cur;
+      document.documentElement.style.setProperty('--bg', C[cur.dataset.bg]);
+      document.documentElement.style.setProperty('--fg', C[cur.dataset.fg]);
+      // with Reduce Motion the apps are plain black screens, and Safari fades its status bar into the root's colour
+      if (reduced) document.documentElement.style.setProperty('--root', cur.dataset.openFg === 'stone' ? C.ink : C[cur.dataset.bg]);
+      setEdge(edgeOverride);
+    };
+
+    // One hole, start to finish
+    const hole = document.querySelector('.hole');
+    const header = document.querySelector('header');
+    const apps = [...document.querySelectorAll('.app')];
+    const placeHole = (cx, cy, r) => {
+      hole.style.transform = `translate3d(${cx - r}px, ${cy - r}px, 0) scale(${r / 100})`;
+    };
+    // the header items' far corners from the screen's centre, measured once (the header doesn't scroll)
+    let headerSpots = null;
+    const measureHeader = () => {
+      const w = innerWidth, h = innerHeight;
+      headerSpots = [...header.children].filter((el) => el.offsetParent).map((el) => {
+        const r = el.getBoundingClientRect();
+        const x = Math.abs(r.left - w / 2) > Math.abs(r.right - w / 2) ? r.left : r.right;
+        const y = Math.abs(r.top - h / 2) > Math.abs(r.bottom - h / 2) ? r.top : r.bottom;
+        return { el, x, y, on: false };
+      });
+      headerSpots.forEach((s) => { s.el.style.color = ''; });
+    };
+    const nameLetters = [...document.querySelectorAll('#big-name .l')];
+    // Quiet Surface's phones sit on a ring: scrolling through the panel turns it, Weekly surface, Ideas, Patterns.
+    // On touch screens a sideways swipe or a tap turns it by hand; that holds until scrolling reaches the same phone
+    const qsPhones = document.querySelector('.qs-phones');
+    const qsRing = ['surface', 'ideas', 'patterns'].map((n) => qsPhones.querySelector('.' + n));
+    let qsShown = 0, qsManual = null, qsTween = 0;
+    const qsPlace = (s) => {
+      qsShown = s;
+      const at = qsRing.map((el, i) => {
+        const a = (i - s) * 2 * Math.PI / 3;
+        el.style.setProperty('--x', (Math.sin(a) / Math.sin(2 * Math.PI / 3)).toFixed(4));
+        el.style.setProperty('--d', ((1 - Math.cos(a)) / 1.5).toFixed(4));
+        return { el, front: Math.cos(a) };
+      });
+      at.sort((p, q) => p.front - q.front).forEach((p, i) => { p.el.style.zIndex = i + 1; });
+    };
+    const qsScroll = (y, isPinned) => {
+      const fromScroll = easeIO(clamp((y - 0.95) / 0.5)) + easeIO(clamp((y - 1.85) / 0.5));
+      if (!isPinned) qsManual = null;
+      // the same phone is in front either way, so scrolling can take over without a jump
+      if (qsManual !== null && !qsTween && Number.isInteger(fromScroll) && (qsManual - fromScroll) % 3 === 0) qsManual = null;
+      if (!qsTween) qsPlace(qsManual ?? fromScroll);
+    };
+    const qsTurn = (dir) => {
+      const from = qsShown, to = (qsManual ?? Math.round(qsShown)) + dir;
+      qsManual = to;
+      cancelAnimationFrame(qsTween);
+      if (reduced) { qsTween = 0; qsPlace(to); return; }
+      const t0 = performance.now();
+      const step = (now) => {
+        const k = clamp((now - t0) / 600);
+        qsPlace(lerp(from, to, 1 - Math.pow(1 - k, 3)));
+        qsTween = k < 1 ? requestAnimationFrame(step) : 0;
+      };
+      qsTween = requestAnimationFrame(step);
+    };
+    qsPlace(0);
+    let qsDown = null;
+    qsPhones.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') qsDown = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+    qsPhones.addEventListener('pointercancel', () => { qsDown = null; });
+    qsPhones.addEventListener('pointerup', (e) => {
+      if (!qsDown || e.pointerType !== 'touch') return;
+      const dx = e.clientX - qsDown.x, dy = e.clientY - qsDown.y, quick = performance.now() - qsDown.t < 400;
+      qsDown = null;
+      const swipe = Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5;
+      const tap = quick && Math.hypot(dx, dy) < 10;
+      const box = qsPhones.getBoundingClientRect();
+      if (swipe) qsTurn(dx < 0 ? 1 : -1);
+      else if (tap) qsTurn(e.clientX < box.left + box.width * 0.3 ? -1 : 1);   // a phone at the side comes forward; the front one moves on
+    });
+
+    const edges = document.querySelectorAll('.edge');
+    const editions = document.getElementById('editions');
+    const bleeds = !reduced && matchMedia('(hover: none)').matches && CSS.supports('animation-timeline: scroll()');
+    const bleedPx = bleeds ? 120 : 0;   // --bleed
+    body.classList.toggle('bleed-ok', bleeds);
+    const setPin = () => {
+      if (!bleeds) return;
+      const from = editions.offsetTop, dist = editions.offsetHeight - editions.querySelector('.stage').offsetHeight;
+      Object.entries({ '--pin-a': from, '--pin-b': from + dist, '--pin-d': dist }).forEach(([k, v]) => document.documentElement.style.setProperty(k, v + 'px'));
+    };
+    // MOCK ── the o in Mer So becomes the circle. ?v=1 the camera moves to the o, ?v=2 the o travels on its own
+    const VARIANT = new URLSearchParams(location.search).get('v') === '1' ? 1 : new URLSearchParams(location.search).get('v') === '2' ? 2 : 3;   // 3: the word stays whole, and the o pushes the S off as it opens
+    if (VARIANT === 3) { document.body.style.setProperty('--go', 55); document.body.style.setProperty('--stay', 60); }
+    let openR = 0;   // Studiolo's circle, once it has taken over
+    const O = {"cx":0.2905,"cy":0.245,"adv":0.581,"asc":1.01,"desc":-0.24,"outer":[0.2545,0.25457,0.25475,0.25503,0.2554,0.25582,0.25628,0.25678,0.25727,0.25776,0.25822,0.25865,0.25902,0.25934,0.25959,0.25976,0.25986,0.25988,0.25983,0.25971,0.25952,0.25929,0.25901,0.2587,0.25837,0.25805,0.25774,0.25746,0.25723,0.25707,0.257,0.25703,0.25716,0.25736,0.25761,0.25791,0.25822,0.25854,0.25885,0.25913,0.25938,0.25957,0.2597,0.25977,0.25976,0.25967,0.25951,0.25928,0.25898,0.25861,0.2582,0.25774,0.25726,0.25677,0.25628,0.25582,0.25539,0.25503,0.25475,0.25457,0.2545,0.25457,0.25475,0.25503,0.25539,0.25582,0.25628,0.25677,0.25726,0.25774,0.2582,0.25861,0.25898,0.25928,0.25951,0.25967,0.25976,0.25977,0.2597,0.25957,0.25938,0.25913,0.25885,0.25854,0.25822,0.25791,0.25761,0.25736,0.25716,0.25703,0.257,0.25707,0.25723,0.25746,0.25774,0.25805,0.25837,0.2587,0.25901,0.25929,0.25952,0.25971,0.25983,0.25988,0.25986,0.25976,0.25959,0.25934,0.25902,0.25865,0.25822,0.25776,0.25727,0.25678,0.25628,0.25582,0.2554,0.25503,0.25475,0.25457],"inner":[0.1605,0.16057,0.16077,0.16109,0.16152,0.16205,0.16266,0.16334,0.16408,0.16487,0.16568,0.16651,0.16734,0.16815,0.16894,0.16968,0.17037,0.17099,0.17154,0.17201,0.1724,0.17271,0.17294,0.1731,0.17318,0.17321,0.1732,0.17316,0.1731,0.17304,0.173,0.17299,0.17301,0.17304,0.17306,0.17304,0.17299,0.17288,0.1727,0.17244,0.17211,0.17169,0.17118,0.17059,0.16992,0.16918,0.16839,0.16756,0.1667,0.16582,0.16494,0.16408,0.16325,0.16247,0.16176,0.16112,0.16056,0.16011,0.15978,0.15958,0.1595,0.15958,0.15978,0.16011,0.16056,0.16112,0.16176,0.16247,0.16325,0.16408,0.16494,0.16582,0.1667,0.16756,0.16839,0.16918,0.16992,0.17059,0.17118,0.17169,0.17211,0.17244,0.1727,0.17288,0.17299,0.17304,0.17306,0.17304,0.17301,0.17299,0.173,0.17304,0.1731,0.17316,0.1732,0.17321,0.17318,0.1731,0.17294,0.17271,0.1724,0.17201,0.17154,0.17099,0.17037,0.16968,0.16894,0.16815,0.16734,0.16651,0.16568,0.16487,0.16408,0.16334,0.16266,0.16205,0.16152,0.16109,0.16077,0.16057]};
+    const DIRS = O.outer.map((_, k) => [Math.cos(2 * Math.PI * k / O.outer.length), Math.sin(2 * Math.PI * k / O.outer.length)]);
+    const oPath = document.querySelector('.the-o path');
+    let rest = null, seenH = innerHeight;
+    const measureName = () => {
+      const inner = name.firstElementChild, keep = scrollY;
+      nameLetters.forEach((l) => { l.style.transform = ''; l.style.opacity = ''; });
+      inner.style.transition = 'none'; inner.style.transform = 'none';
+      const oEl = nameLetters[4], size = parseFloat(getComputedStyle(name).fontSize);
+      const mark = document.createElement('span'); mark.style.cssText = 'display:inline-block;width:0;height:0'; oEl.appendChild(mark);
+      // the name is pinned to the top of the page, so its place on screen is its place in the pinned stage
+      const stageTop = document.querySelector('.intro-stage').getBoundingClientRect().top;
+      const base = mark.getBoundingClientRect().bottom - stageTop; mark.remove();
+      const boxes = nameLetters.map((l) => { const r = l.getBoundingClientRect(); return { x: r.left, y: r.top - stageTop, right: r.right }; });
+      inner.style.transform = ''; inner.offsetWidth; inner.style.transition = '';
+      rest = { size, x: boxes[4].x + O.cx * size, y: base - O.cy * size, r: size * (Math.max(...O.outer) + Math.min(...O.outer)) / 2, boxes };
+    };
+    const drawO = (x, y, scale, round, fill) => {
+      // round: 0 is the letter's own outline, 1 a true circle. fill: 0 is the letter's own opening, 1 solid
+      const size = rest.size * scale, R = rest.r * scale;
+      const ring = (radii, f) => 'M' + radii.map((r, k) => { const d = f(r * size); return (x + DIRS[k][0] * d).toFixed(2) + ' ' + (y + DIRS[k][1] * d).toFixed(2); }).join('L') + 'Z';
+      oPath.setAttribute('d', ring(O.outer, (d) => lerp(d, R, round)) + (fill < 1 ? ring(O.inner, (d) => d * (1 - fill)) : ''));
+    };
+    const flow = (t, from, to) => t * t * (3 - 2 * t) + from * t * (1 - t) * (1 - t) - to * t * t * (1 - t);   // ease with a speed at each end
+    const ease2 = (t) => t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t);
+    const span = (p, a, b) => clamp((p - a) / (b - a));
+    const moveO = () => {
+      if (!rest) return;
+      const w = innerWidth, travel = apps[0].offsetTop, p = clamp(scrollY / travel);
+      // Safari's bar changes the visible height mid-journey: ease to it rather than jump
+      if (Math.abs(seenH - innerHeight) > 0.5) { seenH += (innerHeight - seenH) * 0.2; onScroll(); } else seenH = innerHeight;
+      const on = scrollY > 0.5 && p < 1;
+      body.classList.toggle('moving', on);
+      const pushing = VARIANT === 3 && p >= 1 && openR > 0 && openR < w;
+      body.classList.toggle('pushing', pushing);
+      if (!on && !pushing) { nameLetters.forEach((l) => { l.style.transform = ''; l.style.opacity = scrollY > 1 ? 0 : ''; }); return; }
+      const end = { x: w / 2, y: seenH / 2, r: Math.min(w, innerHeight) * 0.21 };
+      const sEnd = end.r / rest.r;
+      if (VARIANT === 3) {
+        // one camera move for the whole word; then the circle's growing edge carries the letters off the left side
+        const e = ease2(p), s = Math.pow(sEnd, flow(p, 0, 0.9)), x = lerp(rest.x, end.x, e), y = lerp(rest.y, end.y, e);
+        const push = pushing ? openR - end.r : 0;
+        nameLetters.forEach((l, i) => {
+          const b = rest.boxes[i];
+          l.style.opacity = '';
+          l.style.transform = `translate3d(${x + (b.x - rest.x) * s - push - b.x}px, ${y + (b.y - rest.y) * s - b.y}px, 0) scale(${s})`;
+        });
+        if (on) drawO(x, y, s, easeIO(span(p, 0.2, 0.95)), ease2(span(p, 0.1, 0.9)));
+      } else if (VARIANT === 1) {
+        const e = ease2(span(p, 0, 0.92)), s = Math.pow(sEnd, e);
+        const x = lerp(rest.x, end.x, e), y = lerp(rest.y, end.y, e);
+        // the rest of the word rides with the o, then runs on ahead and off the left edge as the o settles
+        const sRight = end.x + (rest.boxes[3].right - rest.x) * sEnd;
+        const ahead = -(sRight + w * 0.06) * Math.pow(span(p, 0.12, 0.86), 2);
+        nameLetters.forEach((l, i) => {
+          const b = rest.boxes[i];
+          l.style.opacity = '';
+          l.style.transform = `translate3d(${x + (b.x - rest.x) * s + ahead - b.x}px, ${y + (b.y - rest.y) * s - b.y}px, 0) scale(${s})`;
+        });
+        drawO(x, y, s, easeIO(span(p, 0.3, 0.9)), ease2(span(p, 0.22, 0.8)));
+      } else {
+        nameLetters.forEach((l, i) => {
+          const t = ease2(span(p, i * 0.04, 0.26 + i * 0.04));
+          l.style.opacity = String(1 - t);
+          l.style.transform = `translate3d(0, ${-t * 24}px, 0)`;
+        });
+        // fills first, then swings up and over to the middle, so it arcs rather than sliding on a diagonal
+        const go = span(p, 0.18, 0.95), ex = ease2(go), ey = 1 - Math.pow(1 - go, 2.2) * (1 - go * 0.2);
+        drawO(lerp(rest.x, end.x, ex), lerp(rest.y, end.y, ey), Math.pow(sEnd, ease2(go)), easeIO(span(p, 0.2, 0.8)), ease2(span(p, 0.02, 0.42)));
+      }
+    };
+    const run = () => {
+      const w = innerWidth, h = innerHeight;
+      const r0 = Math.min(w, h) * 0.21;          // the circle each app starts from
+      const r1 = Math.hypot(w, h) / 2;          // big enough to cover the corners
+      let pinned = null;
+      let pinnedRadius = 0, pinnedLift = 0;
+
+      apps.forEach((a) => {
+        const rect = a.getBoundingClientRect();
+        const bleed = a === editions ? bleedPx : 0;
+        const isPinned = rect.top <= 0 && rect.bottom >= h;
+        // timed in screen-heights, so the circle is as quick whatever the section's length
+        const y = -rect.top / h;
+        const end = rect.height / h - 1;
+        // MOCK v3: no pause as the o lands, it is already growing when Studiolo takes over
+        const t0 = clamp(y / 0.55), open = VARIANT === 3 && a.id === 'studiolo' ? flow(t0, 0.4, 0) : easeIO(t0);
+        const close = easeIO(clamp((y - (end - 0.4)) / 0.4));   // shrinks back to the hole at the end
+        // the work comes in as the circle finishes opening, and goes before it closes
+        const lift = easeIO(clamp((y - 0.35) / 0.25)) * (1 - easeIO(clamp((y - (end - 0.5)) / 0.2)));
+        const titleEl = a.querySelector('.app-title');
+        const sink = close;
+        if (titleEl._drop == null) titleEl._drop = titleEl.offsetHeight + parseFloat(getComputedStyle(titleEl).bottom) + 8 + bleed;
+        titleEl.style.transform = `translate3d(0, ${sink * titleEl._drop}px, 0)`;
+        if (bleed) titleEl.style.visibility = close >= 1 ? 'hidden' : '';   // nothing clips it here once it has sunk
+        const win = a.querySelector('.window');
+        const radius = isPinned ? lerp(lerp(r0, r1 + bleed, open), r0, close) : 0;
+        win.style.clipPath = `circle(${radius}px at 50% ${h / 2 + bleed}px)`;   // centred on the visible screen, like the disc
+        a.querySelector('.veil').style.opacity = String(1 - lift);
+        a.querySelector('.track').inert = lift < 0.5;   // only clickable and focusable once you can see them
+        if (a.id === 'qs') qsScroll(y, isPinned);
+        if (a.id === 'editions') a.querySelector('.stage').style.setProperty('--title', isPinned && open > 0.7 && close < 0.3 && lift < 0.4 ? C.stone : C.ink);
+        else if (a.dataset.openFg) a.querySelector('.stage').style.setProperty('--title', isPinned && open > 0.7 && close < 0.3 ? C[a.dataset.openFg] : C[a.dataset.fg]);
+        if (a.id === 'studiolo') openR = radius;
+        if (isPinned) { pinned = a; pinnedRadius = radius; pinnedLift = lift; }
+      });
+
+      // each header item turns stone once the circle covers it, so it never reads dark on black
+      if (!headerSpots) measureHeader();
+      const onArt = pinned && pinned.id === 'editions' && pinnedLift > 0.4;
+      headerSpots.forEach((s) => {
+        const on = !onArt && Math.hypot(s.x - w / 2, s.y - h / 2) < pinnedRadius;
+        if (on !== s.on) { s.on = on; s.el.style.color = on ? C.stone : ''; }
+      });
+      // black once the circle reaches the edges' middle
+      const full = pinnedRadius >= h / 2 - 6, onEd = pinned === editions;
+      setEdge(full ? C.ink : null);
+      edges.forEach((e) => { e.style.opacity = onEd && pinnedLift > 0 ? 0 : 1; });
+      body.classList.toggle('bleed', bleeds && full && onEd);
+      moveO();
+      if (pinned) { hole.style.transform = 'scale(0)'; return; }
+
+      const first = apps[0], last = apps[apps.length - 1];
+      const firstTop = first.offsetTop, lastEnd = last.offsetTop + last.offsetHeight - h;
+      if (scrollY < firstTop) {
+        hole.style.transform = 'scale(0)';   // the o itself is the circle here
+      } else if (scrollY <= lastEnd) {
+        // Between apps: the hole waits in the middle while the next section arrives
+        placeHole(w / 2, h / 2, r0);
+      } else {
+        // After the last app: it closes up
+        const k = easeIO(clamp((scrollY - lastEnd) / (h * 0.6)));
+        placeHole(w / 2, h / 2, r0 * (1 - k));
+      }
+    };
+
+    // Editions: one artwork at a time, each held for a while, then a slow dissolve into the next.
+    // With Reduce Motion on it is a single still image
+    const edVideos = [...document.querySelectorAll('.track.ed video')];
+    let edCur = 0, edTimer = 0;
+    const edShow = (i) => {
+      const last = edCur;
+      edCur = i % edVideos.length;
+      edVideos.forEach((v, j) => {
+        v.classList.toggle('last', j === last && j !== edCur);
+        v.classList.toggle('on', j === edCur);
+      });
+      edVideos[edCur].play().catch(() => {});
+      if (last !== edCur) setTimeout(() => { if (edCur !== last) edVideos[last].pause(); }, 1900);
+    };
+    function edLoop(on) {
+      clearInterval(edTimer);
+      if (on) { edShow(edCur); edTimer = setInterval(() => edShow(edCur + 1), 9000); }
+      else edVideos.forEach((v) => v.pause());
+    }
+    edVideos[0].classList.add('on');
+    if (reduced) {
+      const headerOnArt = () => {
+        const box = document.getElementById('editions').getBoundingClientRect(), y = header.offsetHeight / 2;
+        header.classList.toggle('on-art', box.top <= y && box.bottom > y);
+      };
+      addEventListener('scroll', headerOnArt, { passive: true });
+      addEventListener('resize', headerOnArt);
+    }
+
+    // Clips play only while their section is on screen
+    if (!reduced) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (e.target.querySelector('[data-sequence]')) { e.isIntersecting ? sequence.play() : sequence.pause(); return; }
+          if (e.target.id === 'editions') { edLoop(e.isIntersecting); return; }
+          e.target.querySelectorAll('video:not([hidden])').forEach((v) => e.isIntersecting ? v.play().catch(() => {}) : v.pause());
+        });
+      }, { threshold: 0.05 });
+      apps.forEach((a) => io.observe(a));
+    }
+
+    // The dot cursor: follows the pointer, opens up with a word over clips, a little over links
+    const cursor = document.querySelector('.cursor');
+    const cursorWord = cursor.querySelector('span');
+    addEventListener('pointermove', (e) => {
+      cursor.style.setProperty('--cx', e.clientX + 'px');
+      cursor.style.setProperty('--cy', e.clientY + 'px');
+      const over = e.target.closest('.clip, .lb-video, .lb-backdrop, a, button');
+      const opens = over && over.matches('.clip, .lb-video, .lb-backdrop');
+      cursor.classList.toggle('open', !!opens);
+      cursor.classList.toggle('link', !!over && !opens);
+      if (opens) cursorWord.textContent = over.matches('.clip') ? 'View' : 'Close';
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => cursor.style.setProperty('--cx', '-100px'));
+
+    // Studiolo's clips, in turn: only the one showing plays, and when it ends the next fades up
+    const sequence = (() => {
+      const clips = [...document.querySelectorAll('[data-sequence] .clip')];
+      let cur = 0, playing = false;
+      const show = (i) => {
+        clips.forEach((c, j) => {
+          const on = j === i;
+          c.classList.toggle('on', on);
+          c.tabIndex = on ? 0 : -1;
+          c.setAttribute('aria-hidden', on ? 'false' : 'true');
+          const v = c.querySelector('video');
+          if (!on) { v.pause(); v.currentTime = 0; }
+        });
+        cur = i;
+        if (playing && !reduced) clips[i].querySelector('video').play().catch(() => {});
+      };
+      clips.forEach((c, j) => c.querySelector('video').addEventListener('ended', () => { if (j === cur) show((cur + 1) % clips.length); }));
+      show(0);
+      return {
+        play() { playing = true; if (!reduced) clips[cur].querySelector('video').play().catch(() => {}); },
+        pause() { playing = false; clips[cur].querySelector('video').pause(); },
+      };
+    })();
+
+    // A clip, larger. It grows out of the spot it sits in, and shrinks back into it
+    const lb = document.getElementById('lightbox');
+    const lbVideo = lb.querySelector('.lb-video');
+    const lbClose = lb.querySelector('.lb-close');
+    let lbFrom = null;
+    const fromRectTransform = (r, box) => `translate(${r.left - box.left}px, ${r.top - box.top}px) scale(${r.width / box.width})`;
+    let lbKeyboard = false;
+    const openClip = (btn, keyboard) => {
+      lbKeyboard = keyboard;
+      const src = btn.querySelector('video');
+      lbFrom = btn;
+      lbVideo.src = src.currentSrc || src.src;
+      lbVideo.poster = src.poster;
+      const ratio = (src.videoWidth && src.videoHeight) ? src.videoWidth / src.videoHeight : src.offsetWidth / src.offsetHeight;
+      const g = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gutter')) || 24;
+      const maxW = innerWidth - 2 * g, maxH = innerHeight - 140;
+      const width = Math.min(maxW, maxH * ratio), height = width / ratio;
+      const box = { left: (innerWidth - width) / 2, top: (innerHeight - height) / 2, width };
+      Object.assign(lbVideo.style, { left: box.left + 'px', top: box.top + 'px', width: width + 'px', height: height + 'px' });
+      lb.hidden = false;
+      lbVideo.style.transition = 'none';
+      lbVideo.style.transform = fromRectTransform(btn.getBoundingClientRect(), box);
+      lbVideo.getBoundingClientRect();          // settle the starting point before animating
+      lbVideo.style.transition = '';
+      btn.style.opacity = '0';
+      document.documentElement.style.overflow = 'hidden';
+      requestAnimationFrame(() => { lb.classList.add('open'); lbVideo.style.transform = 'none'; });
+      try { lbVideo.currentTime = src.currentTime; } catch (e) {}
+      if (!reduced) lbVideo.play().catch(() => {});
+      if (keyboard) lbClose.focus();
+    };
+    const closeClip = () => {
+      if (lb.hidden || !lbFrom) return;
+      const btn = lbFrom;
+      const box = { left: parseFloat(lbVideo.style.left), top: parseFloat(lbVideo.style.top), width: parseFloat(lbVideo.style.width) };
+      lb.classList.add('closing');
+      lb.classList.remove('open');
+      lbVideo.style.transform = fromRectTransform(btn.getBoundingClientRect(), box);
+      const done = () => {
+        lb.hidden = true; lb.classList.remove('closing'); lbVideo.pause(); btn.style.opacity = '';
+        document.documentElement.style.overflow = '';
+        if (lbKeyboard) btn.focus(); else btn.blur();
+        lbFrom = null;
+      };
+      if (reduced) done(); else lbVideo.addEventListener('transitionend', done, { once: true });
+    };
+    document.querySelectorAll('.clip').forEach((btn) => btn.addEventListener('click', (e) => openClip(btn, e.detail === 0)));
+    lbVideo.addEventListener('click', closeClip);
+    lb.querySelector('.lb-backdrop').addEventListener('click', closeClip);
+    lbClose.addEventListener('click', closeClip);
+    addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeClip();
+      // while the clip is open, Tab stays on its Close button rather than wandering the page behind
+      if (e.key === 'Tab' && !lb.hidden) { e.preventDefault(); lbClose.focus(); }
+    });
+
+    // Reduced motion snaps from section to section (CSS). A small turn of a mouse wheel would be pulled back
+    // to where it began, so once the wheel stops, carry it on to the next section in that direction
+    if (reduced) {
+      const stops = [...document.querySelectorAll('.intro, .app, .about')];
+      const nearest = (y) => stops.reduce((best, el, i) => Math.abs(el.offsetTop - y) < Math.abs(stops[best].offsetTop - y) ? i : best, 0);
+      // where the page last came to rest: by the time a wheel event arrives the page may already have moved
+      let settled = scrollY, still;
+      addEventListener('scroll', () => { clearTimeout(still); still = setTimeout(() => { settled = scrollY; }, 150); }, { passive: true });
+      let from = null, turned = 0, rest;
+      addEventListener('wheel', (e) => {
+        if (!lb.hidden || menuOpen() || e.ctrlKey) return;
+        if (from === null) { from = settled; turned = 0; }
+        turned += e.deltaY;
+        clearTimeout(rest);
+        rest = setTimeout(() => {
+          const i = nearest(from), el = stops[i], dir = Math.sign(turned), start = from;
+          from = null;
+          if (!dir || nearest(scrollY) !== i) return;   // already moved on by itself
+          // a section taller than the screen scrolls through to its own edge first
+          const inside = el.offsetHeight > innerHeight + 2 && (dir > 0 ? start + innerHeight < el.offsetTop + el.offsetHeight - 2 : start > el.offsetTop + 2);
+          const next = stops[i + dir];
+          if (next && !inside) scrollTo({ top: next.offsetTop, behavior: 'smooth' });
+        }, 110);
+      }, { passive: true });
+    }
+
+    // Work: opens the projects over the whole screen. The X or Esc closes them
+    const index = document.getElementById('index'), workBtn = document.querySelector('.work-btn'), closeBtn = document.querySelector('.close-btn'), mainEl = document.querySelector('main');
+    const menuOpen = () => body.classList.contains('menu-open');
+    const links = [...index.querySelectorAll('a')];
+    index.style.setProperty('--count', links.length);
+    let byKeys = false;
+    let closing = 0;
+    const setMenu = (on, focusBack = true) => {
+      clearTimeout(closing);
+      body.classList.toggle('menu-closing', !on);
+      if (!on) closing = setTimeout(() => body.classList.remove('menu-closing'), 650);
+      body.classList.toggle('menu-open', on);
+      workBtn.setAttribute('aria-expanded', on);
+      mainEl.inert = on;
+      document.documentElement.style.overflow = on ? 'hidden' : '';
+      // focus moves only for keyboard use, so a click never leaves an outline behind
+      if (byKeys) { if (on) links[0].focus({ preventScroll: true }); else if (focusBack) workBtn.focus({ preventScroll: true }); }
+      else document.activeElement.blur();
+    };
+    workBtn.addEventListener('click', (e) => { byKeys = e.detail === 0; setMenu(true); });
+    closeBtn.addEventListener('click', () => setMenu(false));
+    addEventListener('keydown', (e) => {
+      if (!menuOpen()) return;
+      if (e.key === 'Escape') setMenu(false);
+      if (e.key === 'Tab') {
+        // Tab goes round the projects and the X
+        e.preventDefault(); byKeys = true;
+        const stops = [...links, closeBtn], at = stops.indexOf(document.activeElement);
+        stops[at < 0 ? 0 : (at + (e.shiftKey ? -1 : 1) + stops.length) % stops.length].focus();
+      }
+    });
+    const goTo = (id) => {
+      const t = document.querySelector(id);
+      // land with the circle open and the work showing
+      scrollTo({ top: t.offsetTop + (reduced ? -parseFloat(getComputedStyle(t).scrollMarginTop) : t.classList.contains('app') ? innerHeight * 0.7 : 0), behavior: 'instant' });
+      t.tabIndex = -1; t.style.outline = 'none'; t.focus({ preventScroll: true });
+    };
+    // the page behind is already filled there, so the index just fades away onto it
+    const settle = () => { body.classList.add('no-fade'); setTimeout(() => body.classList.remove('no-fade'), 400); };
+    const leaveTo = (id) => {
+      setMenu(false, false);
+      settle();
+      index.classList.add('instant'); setTimeout(() => index.classList.remove('instant'), 400);
+      goTo(id);
+    };
+    index.addEventListener('click', (e) => {
+      const a = e.target.closest('a'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault(); leaveTo(a.hash);
+    });
+    const cover = document.querySelector('.cover');
+    let travelling = false;
+    const travel = (id) => {
+      if (travelling) return;
+      const near = Math.abs(document.querySelector(id).offsetTop - scrollY) < innerHeight * 0.3;
+      if (reduced || near) { settle(); goTo(id); return; }
+      const way = id === '#about' ? 'to-dark' : 'to-light';
+      travelling = true;
+      body.classList.add(way);
+      cover.classList.add('on');
+      setTimeout(() => { settle(); goTo(id); cover.classList.add('off'); }, 440);
+      setTimeout(() => { cover.classList.remove('on', 'off'); body.classList.remove(way); travelling = false; }, 820);
+    };
+    document.querySelectorAll('header a').forEach((a) => a.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      menuOpen() ? leaveTo(a.hash) : travel(a.hash);
+    }));
+
+    let queued = false;
+    const onScroll = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => { queued = false; setColours(); if (!reduced) run(); });
+    };
+    addEventListener('scroll', onScroll, { passive: true });
+    // re-place the disc once the name has finished rising in
+    name.addEventListener('transitionend', onScroll);
+    // how far the address bar has shrunk: the visible height against the height everything is laid out for
+    const introStage = document.querySelector('.intro-stage'), stage = document.querySelector('.stage');
+    const setGrow = () => {
+      const grow = Math.min(Math.max(0, innerHeight - introStage.offsetHeight), Math.max(0, stage.offsetHeight - introStage.offsetHeight));
+      document.documentElement.style.setProperty('--grow', grow + 'px');
+    };
+    let lastW = innerWidth, measuredW = innerWidth;
+    addEventListener('resize', () => {
+      document.querySelectorAll('.app-title').forEach((t) => { t._drop = null; });
+      headerSpots = null;
+      setGrow(); setPin();
+      if (innerWidth !== lastW) { lastW = innerWidth; fit(); }
+      if (!reduced && innerWidth !== measuredW) { measuredW = innerWidth; measureName(); }
+      onScroll();
+    });
+    // Reduce Motion switched while the page is open: the two versions are laid out differently, so start again
+    // in the other one, at the section that was on screen
+    matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => {
+      try { sessionStorage.setItem('section', lastBlock ? lastBlock.id : ''); } catch (e) {}
+      location.reload();
+    });
+    try {
+      const back = sessionStorage.getItem('section');
+      sessionStorage.removeItem('section');
+      if (back && document.getElementById(back)) addEventListener('load', () => { settle(); goTo('#' + back); });
+    } catch (e) {}
+    document.fonts.ready.then(() => { fit(); if (!reduced) measureName(); headerSpots = null; onScroll(); requestAnimationFrame(() => body.classList.add('loaded')); });
+    // measure the o again once Satoshi itself is ready to measure with
+    document.fonts.load('500 100px Satoshi').then(() => { fit(); if (!reduced) measureName(); onScroll(); });
+    addEventListener('load', onScroll);
+    fit(); setGrow(); setPin(); onScroll();
+  </script>
+</body>
+</html>
