@@ -610,6 +610,7 @@
         a.querySelector('.veil').style.opacity = String(1 - lift);
         a.querySelector('.track').inert = lift < 0.5;   // only clickable and focusable once you can see them
         if (a.id === 'qs') qsScroll(y, isPinned);
+        if (a.id === 'studiolo') sequence.at(lift);
         if (a.id === 'editions') a.querySelector('.stage').style.setProperty('--title', isPinned && open > 0.7 && close < 0.3 && lift < 0.4 ? C.stone : C.ink);
         else if (a.dataset.openFg) a.querySelector('.stage').style.setProperty('--title', isPinned && open > 0.7 && close < 0.3 ? C[a.dataset.openFg] : C[a.dataset.fg]);
         if (isPinned) { pinned = a; pinnedRadius = radius; pinnedLift = lift; }
@@ -685,7 +686,7 @@
     if (!reduced) {
       const io = new IntersectionObserver((entries) => {
         entries.forEach((e) => {
-          if (e.target.querySelector('[data-sequence]')) { e.isIntersecting ? sequence.play() : sequence.pause(); return; }
+          if (e.target.querySelector('[data-sequence]')) return;   // Studiolo starts when its film can be seen, in run()
           if (e.target.id === 'editions') { edLoop(e.isIntersecting); return; }
           e.target.querySelectorAll('video:not([hidden])').forEach((v) => e.isIntersecting ? v.play().catch(() => {}) : v.pause());
         });
@@ -710,7 +711,9 @@
     // Studiolo's clips, in turn: only the one showing plays, and when it ends the next fades up
     const sequence = (() => {
       const clips = [...document.querySelectorAll('[data-sequence] .clip')];
-      let cur = 0, playing = false;
+      let cur = 0, seen = false, held = false;
+      const video = () => clips[cur].querySelector('video');
+      const start = () => { if (seen && !held && !reduced) video().play().catch(() => {}); };
       const show = (i) => {
         clips.forEach((c, j) => {
           const on = j === i;
@@ -721,13 +724,19 @@
           if (!on) { v.pause(); v.currentTime = 0; }
         });
         cur = i;
-        if (playing && !reduced) clips[i].querySelector('video').play().catch(() => {});
+        start();
       };
       clips.forEach((c, j) => c.querySelector('video').addEventListener('ended', () => { if (j === cur) show((cur + 1) % clips.length); }));
       show(0);
       return {
-        play() { playing = true; if (!reduced) clips[cur].querySelector('video').play().catch(() => {}); },
-        pause() { playing = false; clips[cur].querySelector('video').pause(); },
+        // how far the work has come in, 0 to 1: the film starts from the top once it is there, and goes back once it has gone
+        at(lift) {
+          if (!seen && lift > 0.6) { seen = true; video().currentTime = 0; start(); }
+          else if (seen && lift < 0.05) { seen = false; video().pause(); video().currentTime = 0; }
+        },
+        restart() { video().currentTime = 0; start(); },
+        // nothing plays behind the Work menu
+        hold(on) { held = on; if (on) video().pause(); else start(); },
       };
     })();
 
@@ -827,6 +836,7 @@
       body.classList.toggle('menu-open', on);
       workBtn.setAttribute('aria-expanded', on);
       mainEl.inert = on;
+      sequence.hold(on);
       document.documentElement.style.overflow = on ? 'hidden' : '';
       // focus moves only for keyboard use, so a click never leaves an outline behind
       if (byKeys) { if (on) links[0].focus({ preventScroll: true }); else if (focusBack) workBtn.focus({ preventScroll: true }); }
@@ -857,6 +867,7 @@
       settle();
       index.classList.add('instant'); setTimeout(() => index.classList.remove('instant'), 400);
       goTo(id);
+      if (id === '#studiolo') sequence.restart();   // picking it from Work always starts at the beginning
     };
     index.addEventListener('click', (e) => {
       const a = e.target.closest('a'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
